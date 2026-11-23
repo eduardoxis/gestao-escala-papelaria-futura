@@ -1,0 +1,23 @@
+{
+  "name": "gestao-escala-papelaria-futura",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.mjs && node tests/feriados-inicializacao-check.mjs",
+    "check": "node --env-file-if-exists=.env.local tools/verificar-config.mjs",
+    "start": "node --env-file-if-exists=.env.local tools/servidor-local.mjs",
+    "dev": "node --env-file-if-exists=.env.local tools/servidor-local.mjs",
+    "test:escalas": "node --test tests/escalas-*.test.mjs",
+    "test:feriados": "node --test tests/feriados.test.mjs",
+    "test:inicializacao": "node tests/feriados-inicializacao-check.mjs",
+    "test:interface": "node tests/interface-check.mjs"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "firebase-admin": "^13.0.0",
+    "pdf-parse": "^2.4.5"
+  }
+}

@@ -1,0 +1,252 @@
+body {
+  background: var(--gray-100);
+  color: var(--gray-800);
+  min-height: 100vh;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  padding: 20px 32px;
+  background: var(--blue-950);
+  color: white;
+}
+.app-marca {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: white;
+  text-decoration: none;
+  font-size: 22px;
+}
+.app-marca img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.app-marca small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: #b9cef9;
+  margin-top: 4px;
+}
+#acoesSessao {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#acoesSessao .btn-ghost {
+  color: white;
+}
+main {
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 32px;
+}
+.acesso {
+  max-width: 510px;
+  margin: 50px auto;
+  padding: 36px;
+}
+.acesso h1 {
+  font-size: 32px;
+  line-height: 1.3;
+  margin: 16px 0;
+}
+.acesso > p {
+  color: var(--gray-600);
+  line-height: 1.7;
+}
+.app-etiqueta {
+  color: var(--blue-600);
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+.acesso form {
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+.acesso label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.acesso input {
+  padding: 12px;
+  border: 1px solid var(--gray-300);
+  border-radius: 10px;
+  width: 100%;
+  min-height: 44px;
+}
+.acesso button {
+  justify-content: center;
+  min-height: 44px;
+}
+.app-ajuda {
+  font-size: 12px;
+  margin-top: 24px;
+}
+#erroLogin {
+  color: #b91c1c;
+}
+.estado-sessao {
+  max-width: 700px;
+  margin: 40px auto;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #0008;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal {
+  background: white;
+  max-height: calc(100dvh - 32px);
+  width: min(900px, 100%);
+  overflow: auto;
+  border-radius: 20px;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border-bottom: 1px solid var(--gray-200);
+}
+.modal-close {
+  border: 0;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  font-size: 24px;
+}
+.modal-body {
+  padding: 24px;
+}
+.modal-footer {
+  padding: 18px 24px;
+  border-top: 1px solid var(--gray-200);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+body.modal-aberto {
+  overflow: hidden;
+}
+.toast-container {
+  z-index: 2000;
+}
+.toast {
+  opacity: 1;
+  transform: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toast-close {
+  background: transparent;
+  border: 0;
+  font-size: 22px;
+}
+main,
+#page-escalas,
+#escalasConteudo,
+#esPainel {
+  min-width: 0;
+  max-width: 100%;
+}
+.es-quadro > * {
+  min-width: 0;
+}
+.es-cobertura {
+  max-width: 100%;
+  overflow: auto;
+}
+.es-alerta,
+.es-versao {
+  overflow-wrap: anywhere;
+}
+.field-input--plain {
+  width: 100%;
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 44px;
+}
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-top: 16px;
+}
+.data-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--gray-200);
+  white-space: nowrap;
+}
+.data-table th {
+  background: var(--blue-050);
+  color: var(--blue-800);
+}
+@media (max-width: 650px) {
+  .app-header {
+    padding: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .app-marca {
+    font-size: 19px;
+  }
+  main {
+    padding: 16px;
+  }
+  .acesso {
+    margin: 24px 0;
+    padding: 24px;
+  }
+  .acesso h1 {
+    font-size: 28px;
+  }
+  #nomeUsuario {
+    width: 100%;
+    font-size: 13px;
+  }
+  .es-toolbar h2 {
+    font-size: 22px;
+  }
+  .es-acoes {
+    gap: 8px;
+  }
+}

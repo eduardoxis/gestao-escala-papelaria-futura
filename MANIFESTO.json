@@ -1,0 +1,311 @@
+{
+  "projeto": "Gestão Escala Papelaria Futura",
+  "geradoEm": "2026-11-23T14:39:52.7165833Z",
+  "arquivos": [
+    {
+      "sha256": "af47f3bc748007f17387a653b2c4a91c14ff0848946ad0a11ec6dd4e3ecb865c",
+      "bytes": 353,
+      "caminho": ".env.example"
+    },
+    {
+      "sha256": "e04dcf4ae7266d044891c22f0dd9899aed5c5dc8ddba6667d78b2d48695cea29",
+      "bytes": 132,
+      "caminho": ".gitignore"
+    },
+    {
+      "sha256": "2d9902cd295c5b3fdff00f7ce6c7323c1c90a646fda8c15d77d5847992bddb1a",
+      "bytes": 1925,
+      "caminho": "api/backup.js"
+    },
+    {
+      "sha256": "c86a44ab44a0ae52c1d0c4c6fdb9f2f3e577bac0351d70be7a8529145c34f458",
+      "bytes": 1621,
+      "caminho": "api/escalas.js"
+    },
+    {
+      "sha256": "e0484f06f7011412ec622618426cdbd8d1a82c81249f9bc1835e349d1d95b697",
+      "bytes": 4565,
+      "caminho": "api/feriados.js"
+    },
+    {
+      "sha256": "a27c5988612f2af21d35d5a49fcf47c7c536d551a2c75da48a5b2b1432be3f0f",
+      "bytes": 1188,
+      "caminho": "api/sessao.js"
+    },
+    {
+      "sha256": "e72ebe888f0e52e0e7751f6fd9c42da131d977301a872d5778b4fb1bdf51c071",
+      "bytes": 3893,
+      "caminho": "css/app.css"
+    },
+    {
+      "sha256": "ffef1cba2fc64689f1bf706ee0604446b27ce887211420bf139f8b73b57af00a",
+      "bytes": 4165,
+      "caminho": "css/calendario.css"
+    },
+    {
+      "sha256": "c9717f06c353687db8726f842e2938f94183d7e24b6a0d2c7ff66fd32f4b156d",
+      "bytes": 4996,
+      "caminho": "css/componentes.css"
+    },
+    {
+      "sha256": "a930863751af4b381cbf1297cf0355c9dba25104f180d412a12bc76d088f20af",
+      "bytes": 7213,
+      "caminho": "css/escalas.css"
+    },
+    {
+      "sha256": "c738c1a41205f2d36523575e01b87342cbe13ee9f1dc00d45a008256c1d99593",
+      "bytes": 2238,
+      "caminho": "css/loading.css"
+    },
+    {
+      "sha256": "f8452c69ff7a68b4ba7872f4c8a5d7c8b6e7905069c7257c5a139213adc04804",
+      "bytes": 5511,
+      "caminho": "css/main.css"
+    },
+    {
+      "sha256": "355a0139c8669b94b53112f062a32b5cb81ca341f0d53958358d1f94eaceff80",
+      "bytes": 292206,
+      "caminho": "data/feriados-inicial-2026.json"
+    },
+    {
+      "sha256": "240905d1c01ed24e1399480cced75a2e9e392bf11c5c7b5e647222ca8cfa45cc",
+      "bytes": 11310,
+      "caminho": "docs/ESCALAS.md"
+    },
+    {
+      "sha256": "be4dda03693da62c38bcf9b7b0526dfe561856a0850a7d5f432fe573ac18fd08",
+      "bytes": 9360,
+      "caminho": "docs/FERIADOS.md"
+    },
+    {
+      "sha256": "c29df373d595af41241c63981da4912404bcbad7642bafa24ddbd5275ef7c8a2",
+      "bytes": 426,
+      "caminho": "firebase/firestore.indexes.json"
+    },
+    {
+      "sha256": "07b8b76a6d52edc0f02606a699cc9fe2e8728262999dfabfe0ccce8176d677f0",
+      "bytes": 37091,
+      "caminho": "img/logo.png"
+    },
+    {
+      "sha256": "d3b1f088630c70973622b2a03e5dac277cf08f5e227e9cb71ba8c89e89bb129f",
+      "bytes": 3241,
+      "caminho": "index.html"
+    },
+    {
+      "sha256": "3354497fa62970839cd4afb931fd93b363ebc3a51243cec574725e2a46b95a7d",
+      "bytes": 432,
+      "caminho": "INICIAR.cmd"
+    },
+    {
+      "sha256": "b6e30685e1bb9191dddd5d141e91344d79a251b3367f7e07fe56bda7f300cc16",
+      "bytes": 657,
+      "caminho": "INSTALAR.cmd"
+    },
+    {
+      "sha256": "a41f579889791f9ac432bc13c3a4da64beb5fd5a37fc4230a85db8a81f8e5fe8",
+      "bytes": 3026,
+      "caminho": "js/app.js"
+    },
+    {
+      "sha256": "556e7ba81073bff034403b6b347a08a5925a68b63e79f69f3c15b943f18558dc",
+      "bytes": 1132,
+      "caminho": "js/auth.js"
+    },
+    {
+      "sha256": "9b00d1a5e76a5674151b9af682e66bbb3af38cef1184416033ec1418cea72601",
+      "bytes": 1879,
+      "caminho": "js/backup-ui.js"
+    },
+    {
+      "sha256": "805122ab22ab99bc659f30143ee18ff467c25719e006ba409243a7554bc471dd",
+      "bytes": 5551,
+      "caminho": "js/backup.js"
+    },
+    {
+      "sha256": "1e6e0fa0d64312b2722fc96b05af60c7c50eda9b3fae87f1189397bc2427dce5",
+      "bytes": 3424,
+      "caminho": "js/calendario-core.js"
+    },
+    {
+      "sha256": "9b2dca90a8bb830fd559b7cc494681d400ddaee4230c09dd5fd4e857873dcfaa",
+      "bytes": 18296,
+      "caminho": "js/calendario-ui.js"
+    },
+    {
+      "sha256": "552f09dcd2c488d1139bce2db46506cf15de3de634b3af3aa8eaa0a6bec742db",
+      "bytes": 2393,
+      "caminho": "js/componentes.js"
+    },
+    {
+      "sha256": "8e8008de5482e257d28c79c2570cf1e9cba20f474a765db89ee4fed9fd82b1fe",
+      "bytes": 41000,
+      "caminho": "js/escalas-core.js"
+    },
+    {
+      "sha256": "2d0e23436e0d2b4b007f49bfe8fa15bd3fb94ca06e4d4f3d0213642db2e68f82",
+      "bytes": 60560,
+      "caminho": "js/escalas-ui.js"
+    },
+    {
+      "sha256": "9cee095e14110d6c87120016490472aaef8aa7f9792baa0b0c13ff4c0e5721b1",
+      "bytes": 610,
+      "caminho": "js/firebase-config.js"
+    },
+    {
+      "sha256": "3f1f9c0dec0e4b6bc3a019196b8238f8d6646e283d75019059a7f30d9b0a910e",
+      "bytes": 2255,
+      "caminho": "js/loading.js"
+    },
+    {
+      "sha256": "25bb58e97342b7301b58584fb5c32198b91eb278f8daf32556dd387e13c5f521",
+      "bytes": 97473,
+      "caminho": "package-lock.json"
+    },
+    {
+      "sha256": "33f236e9c3ffc776acd8f0707bfa0a16783d41ec1df22c8ab1fa9d81991ad37d",
+      "bytes": 849,
+      "caminho": "package.json"
+    },
+    {
+      "sha256": "18ded042f91f713ad242819552a5031b376aae116d4e5a56e5708ecea5760078",
+      "bytes": 6422,
+      "caminho": "README.md"
+    },
+    {
+      "sha256": "d3addb10b5f1e53d7a7d2185cee78496c1d73489a9aecf7723be2fbf32a26618",
+      "bytes": 367,
+      "caminho": "server/escalas-acesso.mjs"
+    },
+    {
+      "sha256": "da331c5a0356d98bbedb9c836156e625a22626e602caa06b9a87ba2e039f36a4",
+      "bytes": 25393,
+      "caminho": "server/escalas-service.mjs"
+    },
+    {
+      "sha256": "64fa240e0409ba17ab69319978c88465892e5fc314d8f1ac799b7cd65bd5f8cc",
+      "bytes": 24751,
+      "caminho": "server/feriados-fontes.mjs"
+    },
+    {
+      "sha256": "ab72fc3becb7d14658ff8184670f75df7e139f85d338f0e093f28025df88076f",
+      "bytes": 16363,
+      "caminho": "server/feriados-service.mjs"
+    },
+    {
+      "sha256": "264690a17dc7586978f01b19e5b91cd4397f189f3ec8dbb1db51b85ae872e43c",
+      "bytes": 1866,
+      "caminho": "server/firebase-servidor.mjs"
+    },
+    {
+      "sha256": "dc0039b5218946821ecb6cf21c51680f41b71ff497b54683c3d91a1ec949f6c1",
+      "bytes": 2710,
+      "caminho": "tests/acesso.test.mjs"
+    },
+    {
+      "sha256": "7e3805b450a1b994c24f76656e1197bea8c2efac8d971398e8ba6be5ecfa81d9",
+      "bytes": 1636,
+      "caminho": "tests/configuracao.test.mjs"
+    },
+    {
+      "sha256": "3effa043c477f92301497fc71eb6d47e09a367c2aa8f093267f5a8b5ba96552c",
+      "bytes": 13256,
+      "caminho": "tests/escalas-core.test.mjs"
+    },
+    {
+      "sha256": "f0cd17fcd3cee4ada12015d9b75c84bc1f675ffe7411aae24fa929779c1f030b",
+      "bytes": 5849,
+      "caminho": "tests/escalas-fixture.mjs"
+    },
+    {
+      "sha256": "e7bf86653e618279876103636bfa6386cd52190fa6d11b4b5bb07b3a4479f38c",
+      "bytes": 18091,
+      "caminho": "tests/escalas-interface.mjs"
+    },
+    {
+      "sha256": "b3763d58958495a135b47561ae4a85af414ef246f707aac85ec6703178e0734d",
+      "bytes": 9066,
+      "caminho": "tests/escalas-server.test.mjs"
+    },
+    {
+      "sha256": "dc4029fca27ee8cbeea7effc0aeed7008408f6f45d5aed0091725c0f61cafea1",
+      "bytes": 2436,
+      "caminho": "tests/feriados-inicializacao-check.mjs"
+    },
+    {
+      "sha256": "e2caa5ea61eea838ab78501c12ff68047271906d9e5b7769670346e2c9ff152a",
+      "bytes": 17261,
+      "caminho": "tests/feriados.test.mjs"
+    },
+    {
+      "sha256": "9243739c11ee379ff9e42cf035b3c9d91febdcd01d0e59b8edf2091db333c3fa",
+      "bytes": 158402,
+      "caminho": "tests/fixtures/feriados/anexo-luziania-2026.pdf"
+    },
+    {
+      "sha256": "38da3877bd65f0d33959e13db75185e842d4af93de050c06e98158525b3a26fc",
+      "bytes": 11306,
+      "caminho": "tests/fixtures/feriados/federal-lei14759.html"
+    },
+    {
+      "sha256": "ab2f6a4f7c102866e05a93ac0e359ca6c30b00d73c58c4dec51069da7d1b2bc2",
+      "bytes": 7948,
+      "caminho": "tests/fixtures/feriados/federal-lei662.html"
+    },
+    {
+      "sha256": "fc6c028411cd4b00d2c29a502bb26f360ff5a35bca8d5abc072afaeb12e2450c",
+      "bytes": 3955,
+      "caminho": "tests/fixtures/feriados/federal-lei6802.html"
+    },
+    {
+      "sha256": "07b07f2cdd975961d0ab75fa24a73657b25808e5a2ed0c3029e16a4e48b0fb80",
+      "bytes": 6200,
+      "caminho": "tests/fixtures/feriados/mgi-2026.html"
+    },
+    {
+      "sha256": "e91d8af4ea718113edc52be2fa14c5196c59e98a81f4fe6f8a0f3e2571ff54f4",
+      "bytes": 7269,
+      "caminho": "tests/interface-check.mjs"
+    },
+    {
+      "sha256": "a603541919ba66440ef0bc1bd46614be892ddd94366676ca34cbdd82e88bbbdf",
+      "bytes": 2510,
+      "caminho": "tests/servidor-local.test.mjs"
+    },
+    {
+      "sha256": "a2876dd08ec04b1c9f6d317403990002f1083a6cd523c5034387b8b71ef7e820",
+      "bytes": 2587,
+      "caminho": "tools/consultar-feriados.mjs"
+    },
+    {
+      "sha256": "7e8c4e07f39836a0bee854c03994b517e66a388d172ca6c9aa8ada6c7713eea8",
+      "bytes": 2972,
+      "caminho": "tools/empacotar.ps1"
+    },
+    {
+      "sha256": "15f60d8abdfe4d665bda3344fdc09474a08ad857347f106ef0befbf4458def9c",
+      "bytes": 2894,
+      "caminho": "tools/restaurar-backup.mjs"
+    },
+    {
+      "sha256": "fb226ca2066a634a0860ab27dc1a0835c7d0f067a6fe7dee94db67ca33155466",
+      "bytes": 5539,
+      "caminho": "tools/servidor-local.mjs"
+    },
+    {
+      "sha256": "3f18b40424a434a0c1e261e015713f96903c0f1c3fec42d0d2ec97c6da20b27a",
+      "bytes": 2916,
+      "caminho": "tools/verificar-config.mjs"
+    },
+    {
+      "sha256": "29b1ad541dad176f122bc6658abdeb84e475c4aa441666a0e094139c85caff9d",
+      "bytes": 2513,
+      "caminho": "vercel.json"
+    },
+    {
+      "sha256": "eb89829e8b1c906d07e0e68346153ba6d747bbe88bfbb03e78f9f7eaed9088b9",
+      "bytes": 213,
+      "caminho": "VERIFICAR.cmd"
+    }
+  ]
+}

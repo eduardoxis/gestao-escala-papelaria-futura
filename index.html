@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#001258" />
+    <title>Gestão Escala Papelaria Futura</title>
+    <link rel="icon" href="img/logo.png" />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/loading.css" />
+    <link rel="stylesheet" href="css/escalas.css" />
+    <link rel="stylesheet" href="css/calendario.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="app-marca" href="/"
+        ><img src="img/logo.png" alt="" /><span
+          >Gestão Escala <strong>Papelaria Futura</strong
+          ><small>Equipe, jornadas e calendário da loja</small></span
+        ></a
+      >
+      <div id="acoesSessao" hidden>
+        <span id="nomeUsuario"></span
+        ><button class="btn-secondary" id="btnBackup" hidden>
+          Baixar backup</button
+        ><button class="btn-ghost" id="btnSair">Sair</button>
+      </div>
+    </header>
+    <main>
+      <section id="acesso" class="acesso card" hidden>
+        <span class="app-etiqueta">PAPELARIA FUTURA</span>
+        <h1>Organize a equipe.<br />Planeje cada semana.</h1>
+        <p>
+          Entre para gerenciar escalas e feriados ou consultar seus horários
+          publicados.
+        </p>
+        <form id="formLogin">
+          <label
+            >E-mail<input
+              id="email"
+              type="email"
+              autocomplete="username"
+              required /></label
+          ><label
+            >Senha<input
+              id="senha"
+              type="password"
+              autocomplete="current-password"
+              required
+          /></label>
+          <p id="erroLogin" role="alert"></p>
+          <button class="btn-primary" id="btnEntrar">Entrar</button
+          ><button type="button" class="btn-ghost" id="btnRecuperar">
+            Esqueci minha senha
+          </button>
+        </form>
+        <p class="app-ajuda">
+          Use sua conta já cadastrada da Papelaria Futura.
+        </p>
+      </section>
+      <section id="estadoSessao" class="estado-sessao card" role="status">
+        <h1>Gestão Escala Papelaria Futura</h1>
+        <p>Verificando seu acesso…</p>
+      </section>
+      <section id="page-escalas" hidden>
+        <div id="escalasConteudo"></div>
+      </section>
+    </main>
+    <div class="modal-backdrop" id="modalBackdrop" style="display: none">
+      <div
+        class="modal"
+        id="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitulo"
+      >
+        <div class="modal-header">
+          <h3 id="modalTitulo" class="modal-title"></h3>
+          <button class="modal-close" id="btnFecharModal" aria-label="Fechar">
+            ×
+          </button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+        <div id="modalFooter" class="modal-footer"></div>
+      </div>
+    </div>
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
