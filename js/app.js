@@ -75,7 +75,13 @@ acompanharSessao(async (usuario) => {
   try {
     const perfil = await perfilAtual();
     if (auth.currentUser?.uid !== usuario.uid) return;
-    el("nomeUsuario").textContent = perfil.nome || usuario.email;
+    const nome = perfil.nome || usuario.email || "Usuário";
+    el("nomeUsuario").textContent = nome;
+    el("avatarUsuario").textContent = nome.slice(0, 1).toLocaleUpperCase("pt-BR");
+    el("cargoUsuario").textContent = temCargo(perfil, "admin")
+      ? "Administrador"
+      : temCargo(perfil, "gestor_escalas") ? "Gestor de escalas" : "Colaborador";
+    el("acoesSessao").hidden = false;
     el("btnBackup").hidden = !(
       temCargo(perfil, "admin") || temCargo(perfil, "gestor_escalas")
     );

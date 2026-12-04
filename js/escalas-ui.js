@@ -44,6 +44,19 @@ let semanaAtual = "2026-12-14",
   usuarios = [],
   cursorUsuarios = null;
 const dataTexto = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("pt-BR");
+const ABAS = [
+  ["semana", "Semana", "M3 5h18v16H3zM7 2v6m10-6v6M3 10h18"],
+  ["equipe", "Equipe e contratos", "M3 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M21 21v-2a4 4 0 0 0-2-3M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0m3-4a4 4 0 0 1 0 8"],
+  ["turnos", "Modelos de turno", "m12 2 10 5-10 5L2 7zm-10 9 10 5 10-5M2 15l10 5 10-5"],
+  ["cobertura", "Cobertura mínima", "m12 2 8 4v5c0 5-3 8-8 11-5-3-8-6-8-11V6zm-3 10 2 2 4-4"],
+  ["calendario", "Calendário da Loja", "M3 5h18v16H3zM7 2v6m10-6v6M3 10h18m4 5h2m4 0h2"],
+  ["instrumentos", "Instrumentos coletivos", "M4 3h7a2 2 0 0 1 2 2v16a4 4 0 0 0-4-3H4zm16 0h-5a2 2 0 0 0-2 2m7-2v15h-3a4 4 0 0 0-4 3"],
+  ["regras", "Regras e vigências", "M5 3h9l5 5v13H5zm9 0v5h5M8 12h8m-8 4h8"],
+  ["historico", "Histórico anterior", "M3 11a9 9 0 1 1 2 7m-2-7V5m0 6h6m3-5v6l4 2"],
+  ["versoes", "Versões salvas", "M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-7h8v7"],
+];
+const icone = (path) =>
+  `<svg class="es-icone" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 const botao = (id, texto, classe = "btn-secondary") =>
   `<button type="button" class="${classe}" data-es-acao="${id}">${texto}</button>`;
 const entrada = (nome, rotulo, tipo = "text", valor = "", attrs = "") =>
@@ -131,6 +144,16 @@ export function iniciarEscalas(usuario, perfil) {
     const ativo = evento.detail.page === "escalas";
     if (ativo && !estado) executar(carregar);
   });
+  const pendencias = document.getElementById("btnPendencias");
+  pendencias.hidden = !gestor;
+  pendencias.onclick = () => {
+    if (!estado) return;
+    if (aba !== "semana") {
+      aba = "semana";
+      render();
+    }
+    document.getElementById("esPendencias")?.focus();
+  };
   root.addEventListener("click", (evento) => {
     const b = evento.target.closest("[data-es-acao]");
     if (b) executar(() => acao(b.dataset.esAcao, b));
@@ -149,6 +172,14 @@ export function iniciarEscalas(usuario, perfil) {
       renderCobertura();
   });
   root.addEventListener("input", (evento) => {
+    if (evento.target.matches("[data-es-filtro]")) {
+      const painel = evento.target.closest(".card");
+      const pesquisa = evento.target.value.trim().toLocaleLowerCase("pt-BR");
+      const linhas = [...painel.querySelectorAll("tbody > tr")];
+      for (const linha of linhas) linha.hidden = !linha.textContent.toLocaleLowerCase("pt-BR").includes(pesquisa);
+      painel.querySelector("[data-es-sem-filtro]").hidden = linhas.some((linha) => !linha.hidden);
+    }
+    if (evento.target.id === "esFiltroEquipe") renderEquipeTabela(0);
     if (evento.target.id === "esBuscaEquipe") {
       buscaEquipe = evento.target.value;
       renderListaEquipe();
@@ -194,7 +225,7 @@ export function iniciarEscalas(usuario, perfil) {
     }
   });
 }
-async function carregar() {
+async function carregar(sugestoes = []) {
   const loader = showLoading(root, "Carregando escalas");
   try {
     // A API da escala já lê o calendário consolidado na mesma transação.
@@ -203,7 +234,7 @@ async function carregar() {
       semana: semanaAtual,
     });
     estado = dados;
-    if (gestor) estado.sugestoes = [];
+    if (gestor) estado.sugestoes = sugestoes;
   } catch (erro) {
     if (!estado)
       root.innerHTML = `<div class="card" role="alert"><h2>Gestão de Escalas</h2><p>${e(erro.message)}</p>${botao("atualizar", "Tentar novamente")}</div>`;
@@ -215,29 +246,17 @@ async function carregar() {
 }
 function render() {
   if (!estado) return;
-  root.innerHTML = `<div class="es-toolbar"><div><h2>Gestão de Escalas</h2><p>Luziânia–GO · America/Sao_Paulo · regime 5×2 a partir de 15/12/2026</p></div>
-    <div class="es-acoes">${botao("anterior", "← Semana anterior")}${entrada("semana", "Semana de referência", "date", semanaAtual, 'id="esSemana"')}${botao("proxima", "Próxima semana →")}${botao("atualizar", "Atualizar")}</div></div>
-    ${
-      gestor
-        ? `<nav class="es-abas" aria-label="Gestão de escalas">${[
-            ["semana", "Semana"],
-            ["equipe", "Equipe e contratos"],
-            ["turnos", "Modelos de turno"],
-            ["cobertura", "Cobertura mínima"],
-            ["calendario", "Calendário da Loja"],
-            ["instrumentos", "Instrumentos coletivos"],
-            ["regras", "Regras e vigências"],
-            ["historico", "Histórico anterior"],
-            ["versoes", "Versões salvas"],
-          ]
-            .map(
-              ([id, nome]) =>
-                `<button type="button" data-es-acao="aba" data-aba="${id}" aria-pressed="${aba === id}">${nome}</button>`,
-            )
-            .join("")}</nav>`
-        : ""
-    }
-    <div id="esPainel"></div>`;
+  const [, secao, desenho] = ABAS.find(([id]) => id === aba) || ABAS[0];
+  const semanaVisivel = !gestor || aba === "semana";
+  const usaSemana = semanaVisivel || ["historico", "versoes"].includes(aba);
+  const nav = gestor ? `<nav class="es-abas" aria-label="Gestão de escalas">${ABAS.map(
+    ([id, nome, path]) => `<button type="button" data-es-acao="aba" data-aba="${id}" aria-pressed="${aba === id}">${icone(path)}${nome}</button>`,
+  ).join("")}</nav>` : "";
+  const rolagem = root.querySelector(".es-abas")?.scrollLeft || 0;
+  root.innerHTML = `${nav}<div class="es-toolbar"><div class="es-titulo"><span class="es-titulo-icone">${icone(desenho)}</span><div><h2>${semanaVisivel ? `Semana de ${dataTexto(semanaAtual)}` : secao}</h2>${semanaVisivel ? `<p>Período: ${dataTexto(semanaAtual)} a ${dataTexto(somarDias(semanaAtual, 6))}</p>` : ""}</div></div>
+    ${usaSemana ? `<div class="es-acoes es-controles-semana">${botao("anterior", "‹ Semana anterior")}${entrada("semana", "Semana de referência", "date", semanaAtual, 'id="esSemana"')}${botao("proxima", "Próxima semana ›")}<button type="button" class="btn-secondary" data-es-acao="atualizar" aria-label="Atualizar semana">${icone("M20 7a9 9 0 1 0 1 8M20 3v5h-5")}</button></div>` : ""}</div><div id="esPainel"></div>`;
+  const menu = root.querySelector(".es-abas");
+  if (menu) menu.scrollLeft = rolagem;
   if (!gestor) {
     renderMinha();
     return;
@@ -248,16 +267,16 @@ function render() {
     return;
   }
   if (aba === "equipe") {
-    painel.innerHTML = `<div class="card"><h3>Colaboradores e contratos</h3><p>Vincule um usuário existente ou cadastre uma pessoa. Novos acessos ao sistema são criados na Administração.</p><div class="es-acoes">${botao("nova-pessoa", "Adicionar colaborador", "btn-primary")}${botao("usuarios", "Buscar usuários cadastrados")}</div><div id="esUsuarios"></div><div id="esEquipeTabela"></div></div>`;
+    painel.innerHTML = `<div class="card"><p>Vincule um usuário existente ou cadastre uma pessoa.</p><div class="es-resumo">${indicador("Colaboradores", estado.pessoas.length, 1)}${indicador("Com contrato vigente", estado.pessoas.filter((p) => contratoEm(p, semanaAtual)).length, 3, "sucesso")}${indicador("Sem contrato vigente", estado.pessoas.filter((p) => !contratoEm(p, semanaAtual)).length, 1, "atencao")}${indicador("Contratos cadastrados", estado.pessoas.reduce((total, p) => total + p.contratos.length, 0), 6)}</div><div class="es-acoes">${botao("nova-pessoa", "Adicionar colaborador", "btn-primary")}${botao("usuarios", "Buscar usuários cadastrados")}</div><div class="es-acoes es-filtros">${entrada("equipeFiltro", "Pesquisar nome ou função", "search", "", 'id="esFiltroEquipe"')}</div><div id="esUsuarios"></div><div id="esEquipeTabela"></div></div>`;
     renderEquipeTabela(0);
     return;
   }
   if (aba === "turnos") {
-    painel.innerHTML = `<div class="card"><h3>Modelos de turno com vigência</h3><p>Crie modelos separados para os sábados e almoços alternados para cobrir o atendimento. Para mudar um modelo, crie nova vigência com o mesmo nome.</p>${botao("novo-turno", "Novo modelo", "btn-primary")}<div class="es-grade-cadastros">${estado.config.turnos.map((t) => `<article><h4>${e(t.nome)}</h4><p>${e(t.entrada)}–${e(t.saida)} · ${duracao(jornada({ ...t, tipo: "trabalho" }).liquidos)}</p><p>Almoço ${e(t.almoco || "sem intervalo")} ${e(t.retorno || "")}</p><p>${t.dias.map((d) => NOMES_DIAS[d]).join(", ")}</p><small>${dataTexto(t.inicio)} a ${t.fim ? dataTexto(t.fim) : "prazo aberto"}</small></article>`).join("") || "<p>Nenhum modelo cadastrado.</p>"}</div></div>`;
+    painel.innerHTML = `<div class="card"><p>Cadastre uma nova vigência com o mesmo nome para alterar um modelo existente.</p>${botao("novo-turno", "+ Novo modelo", "btn-primary")}${filtro("Pesquisar modelos")}${tabela(["Modelo", "Horário", "Intervalo", "Carga líquida", "Dias", "Vigência", "Situação"], estado.config.turnos.map((t) => `<tr><td><strong>${e(t.nome)}</strong></td><td>${e(t.entrada)}–${e(t.saida)}</td><td>${t.almoco ? `${e(t.almoco)}–${e(t.retorno)}` : "Sem intervalo"}</td><td>${duracao(jornada({ ...t, tipo: "trabalho" }).liquidos)}</td><td>${t.dias.map((d) => NOMES_DIAS[d]).join(", ")}</td><td>${dataTexto(t.inicio)} a ${t.fim ? dataTexto(t.fim) : "prazo aberto"}</td><td>${situacao(vigencia(t.inicio, t.fim))}</td></tr>`))}</div>`;
     return;
   }
   if (aba === "cobertura") {
-    painel.innerHTML = `<div class="card"><h3>Cobertura mínima por função e faixa de horário</h3><p>Faixas sobrepostas da mesma função usam o maior mínimo. A mesma pessoa ocupa uma única função em cada instante.</p>${botao("nova-cobertura", "Adicionar cobertura", "btn-primary")}${check("confirmada", "Cobertura conferida e completa", estado.config.coberturaConfirmada)}${botao("confirmar-cobertura", "Salvar confirmação")}<div class="table-wrap"><table class="data-table"><thead><tr><th>Dia/data</th><th>Função</th><th>Horário</th><th>Mínimo</th><th>Indispensável</th><th>Vigência</th><th>Ações</th></tr></thead><tbody>${estado.config.cobertura.map((c, i) => `<tr><td>${e(c.data || NOMES_DIAS[c.dia])}</td><td>${e(c.funcao)}</td><td>${e(c.entrada)}–${e(c.saida)}</td><td>${c.quantidade}</td><td>${c.indispensavel ? "Sim" : "Não"}</td><td>${e(c.inicio)} / ${e(c.fim || "aberta")}</td><td><button class="btn-ghost" data-es-acao="remover-cobertura" data-indice="${i}">Remover</button></td></tr>`).join("")}</tbody></table></div></div>`;
+    painel.innerHTML = `<div class="card"><h3>Cobertura por função e horário</h3><p>Faixas sobrepostas da mesma função usam o maior mínimo. A mesma pessoa ocupa uma única função em cada instante.</p>${botao("nova-cobertura", "Adicionar cobertura", "btn-primary")}${check("confirmada", "Cobertura conferida e completa", estado.config.coberturaConfirmada)}${botao("confirmar-cobertura", "Salvar confirmação")}${filtro("Pesquisar dia, função ou horário")}<div class="table-wrap" tabindex="0"><table class="data-table"><thead><tr><th>Dia/data</th><th>Função</th><th>Horário</th><th>Mínimo</th><th>Indispensável</th><th>Vigência</th><th>Ações</th></tr></thead><tbody>${estado.config.cobertura.map((c, i) => `<tr><td>${e(c.data || NOMES_DIAS[c.dia])}</td><td>${e(c.funcao)}</td><td>${e(c.entrada)}–${e(c.saida)}</td><td>${c.quantidade}</td><td>${c.indispensavel ? "Sim" : "Não"}</td><td>${e(c.inicio)} / ${e(c.fim || "aberta")}</td><td><button class="btn-ghost" data-es-acao="remover-cobertura" data-indice="${i}">Remover</button></td></tr>`).join("")}</tbody></table></div><p data-es-sem-filtro ${estado.config.cobertura.length ? "hidden" : ""}>Nenhuma faixa de cobertura encontrada.</p></div>`;
     return;
   }
   if (aba === "calendario") {
@@ -274,28 +293,48 @@ function render() {
     return;
   }
   if (aba === "instrumentos") {
-    painel.innerHTML = `<div class="card"><h3>Convenções e acordos coletivos</h3><p>A aplicabilidade depende da categoria, município, vigência, pessoas abrangidas e cláusula. O documento fica vinculado por um endereço HTTPS de acesso controlado.</p>${botao("novo-instrumento", "Cadastrar instrumento", "btn-primary")}<div class="es-grade-cadastros">${estado.config.instrumentos.map((i) => `<article><h4>${e(i.nome)} · ${e(i.especie)}</h4><p>${e(i.tipo)} · ${e(i.categoria)} · ${e(i.municipio)}/${e(i.uf)}</p><p>${e(i.inicio)} a ${e(i.fim || "prazo aberto")}</p><p>${e(i.clausula)}</p><p>Aplicabilidade ${i.confirmado ? "confirmada pelo gestor" : "pendente"}</p><a href="${e(i.documento)}" target="_blank" rel="noopener noreferrer">Consultar documento</a></article>`).join("")}</div></div>`;
+    painel.innerHTML = `<div class="card"><h3>Convenções e acordos</h3><p>A aplicabilidade depende da categoria, município, vigência, pessoas abrangidas e cláusula. O documento fica vinculado por um endereço HTTPS de acesso controlado.</p>${botao("novo-instrumento", "Cadastrar instrumento", "btn-primary")}<div class="es-resumo es-indicadores-cadastro">${indicador("Instrumentos", estado.config.instrumentos.length, 5)}${indicador("Vigentes", estado.config.instrumentos.filter((i) => vigencia(i.inicio, i.fim) === "Vigente").length, 3, "sucesso")}${indicador("Aplicabilidade pendente", estado.config.instrumentos.filter((i) => !i.confirmado).length, 0, "atencao")}</div>${filtro("Pesquisar instrumento, categoria ou local")}${tabela(["Instrumento", "Categoria / local", "Vigência", "Situação", "Aplicabilidade", "Fonte"], estado.config.instrumentos.map((i) => `<tr><td><strong>${e(i.nome)}</strong><br>${e(i.especie)} · ${e(i.tipo)}</td><td>${e(i.categoria)} · ${e(i.municipio)}/${e(i.uf)}</td><td>${e(i.inicio)} a ${e(i.fim || "prazo aberto")}</td><td>${situacao(vigencia(i.inicio, i.fim))}</td><td>${i.confirmado ? "Confirmada" : "Pendente"}<br>${e(i.clausula)}</td><td><a href="${e(i.documento)}" target="_blank" rel="noopener noreferrer">Consultar documento</a></td></tr>`))}</div>`;
     return;
   }
   if (aba === "regras") {
-    painel.innerHTML = `<div class="card"><h3>Regras aplicadas e vigências</h3><p>O teto semanal limita a programação e preserva contratos mais curtos. A Futura mantém a política interna de 8h diárias sem instrumento coletivo. A compensação mensal excepcional permanece desativada.</p><div class="es-acoes">${botao("nova-regra", "Regra complementar mais restritiva")}${botao("transicao", "Registrar critério de semana de transição")}</div><div class="es-grade-cadastros">${[...estado.regras, ...estado.config.regras].map((r) => `<article><h4>${e(r.nome)}</h4><p>${e(r.artigo)}</p><p>${e(r.abrangencia)}</p><p>${e(r.inicio)} a ${e(r.fim || "prazo aberto")}</p><a href="${e(r.fonte)}" target="_blank" rel="noopener noreferrer">Fonte da regra</a></article>`).join("")}</div></div>`;
+    painel.innerHTML = `<div class="card"><h3>Regras aplicadas e vigências</h3><p>O teto semanal limita a programação e preserva contratos mais curtos. A Futura mantém a política interna de 8h diárias sem instrumento coletivo. A compensação mensal excepcional permanece desativada.</p><div class="es-acoes">${botao("nova-regra", "Regra complementar mais restritiva")}${botao("transicao", "Registrar critério de semana de transição")}</div>${filtro("Pesquisar regra, artigo ou abrangência")}${tabela(["Regra", "Artigo / abrangência", "Vigência", "Situação", "Fonte"], [...estado.regras, ...estado.config.regras].map((r) => `<tr><td><strong>${e(r.nome)}</strong></td><td>${e(r.artigo)}<br>${e(r.abrangencia)}</td><td>${e(r.inicio)} a ${e(r.fim || "prazo aberto")}</td><td>${situacao(vigencia(r.inicio, r.fim))}</td><td><a href="${e(r.fonte)}" target="_blank" rel="noopener noreferrer">Consultar fonte</a></td></tr>`))}</div>`;
     return;
   }
   if (aba === "historico") {
     const registros = estado.contexto.turnos.filter(
       (t) => t.data < semanaAtual,
     );
-    painel.innerHTML = `<div class="card"><h3>Histórico necessário ao descanso</h3><p>Informe turnos e repousos anteriores com origem conhecida. Na implantação, registre também segunda-feira, 14/12. Um dia desconhecido permanece pendente.</p>${botao("novo-historico", "Registrar dia anterior", "btn-primary")}<div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Pessoa</th><th>Situação / horários</th></tr></thead><tbody>${registros.map((t) => `<tr><td>${e(t.data)}</td><td>${e(pessoaNome(t.pessoaId))}</td><td>${e(textoTurno(t))}</td></tr>`).join("")}</tbody></table></div></div>`;
+    painel.innerHTML = `<div class="card"><h3>Registros de jornada e repouso</h3><p>Informe turnos e repousos anteriores com origem conhecida. Na implantação, registre também segunda-feira, 14/12. Um dia desconhecido permanece pendente.</p>${botao("novo-historico", "Registrar dia anterior", "btn-primary")}${filtro("Pesquisar data, colaborador ou situação")}${tabela(["Data", "Pessoa", "Situação / horários"], registros.map((t) => `<tr><td>${dataTexto(t.data)}</td><td>${e(pessoaNome(t.pessoaId))}</td><td>${e(textoTurno(t))}</td></tr>`))}</div>`;
     return;
   }
   if (aba === "versoes") {
-    painel.innerHTML = `<div class="card"><h3>Histórico da semana ${dataTexto(semanaAtual)}</h3><div id="esVersoes"></div>${botao("mais-versoes", "Carregar versões")}</div>`;
+    painel.innerHTML = `<div class="card"><h3>Semana de ${dataTexto(semanaAtual)}</h3><p>Consulte as revisões e publicações armazenadas para esta semana.</p>${filtro("Pesquisar nas versões carregadas")}<div class="table-wrap" tabindex="0" role="region" aria-label="Versões"><table class="data-table"><thead><tr><th>Revisão</th><th>Publicação</th><th>Tipo</th><th>Data e hora</th><th>Responsável</th><th>Motivo</th><th>Ações</th></tr></thead><tbody id="esVersoes"></tbody></table></div><p data-es-sem-filtro hidden>Nenhuma versão encontrada.</p>${botao("mais-versoes", "Carregar versões")}</div>`;
   }
+}
+function indicador(rotulo, valor, abaIcone, tom = "") {
+  return `<div class="es-indicador ${tom}"><span class="es-indicador-icone">${icone(ABAS[abaIcone][2])}</span><div><span>${rotulo}</span><strong>${valor}</strong></div></div>`;
+}
+function tabela(colunas, linhas) {
+  return `<div class="table-wrap" tabindex="0" role="region" aria-label="Registros"><table class="data-table"><thead><tr>${colunas.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${linhas.join("")}</tbody></table></div><p data-es-sem-filtro ${linhas.length ? "hidden" : ""}>Nenhum registro encontrado.</p>`;
+}
+function filtro(rotulo) {
+  return `<div class="es-acoes es-filtros">${entrada("consulta", rotulo, "search", "", "data-es-filtro")}</div>`;
+}
+function vigencia(inicio, fim) {
+  return inicio > semanaAtual ? "Futura" : fim && fim < semanaAtual ? "Encerrada" : "Vigente";
+}
+function situacao(texto) {
+  return `<span class="es-status ${texto === "Vigente" ? "sucesso" : texto === "Encerrada" ? "atencao" : ""}">${texto}</span>`;
 }
 function renderSemana() {
   const { atual, resultado } = estado;
+  const escalados = new Set(atual.turnos.filter((t) => t.tipo === "trabalho").map((t) => t.pessoaId)).size;
+  const alertas = [...resultado.alertas].sort((a, b) => Number(b.nivel === "erro") - Number(a.nivel === "erro"));
+  const pendencias = alertas.filter((a) => a.nivel === "erro").length;
+  const destaqueAlertas = alertas.slice(0, 2);
+  const outrosAlertas = alertas.slice(2);
   document.getElementById("esPainel").innerHTML =
-    `<div class="es-resumo"><div><span>Semana de ${dataTexto(semanaAtual)}</span><strong>${e(atual.status)} · revisão ${atual.revisao} · publicação ${atual.versao}</strong></div><div><span>Pendências obrigatórias</span><strong>${resultado.alertas.filter((a) => a.nivel === "erro").length}</strong></div><div><span>Equipe cadastrada</span><strong>${estado.pessoas.length}</strong></div></div>
+    `<div class="es-painel-operacoes"><div class="es-resumo">${indicador("Escalados", escalados, 1)}${indicador("Pendências", pendencias, 0, pendencias ? "atencao" : "sucesso")}${indicador("Equipe cadastrada", estado.pessoas.length, 3, "sucesso")}</div>
     <div class="es-acoes es-operacoes">${botao("gerar", "Gerar escala", "btn-primary")}${selecao(
       "quantidadeSemanas",
       "Período de geração",
@@ -306,18 +345,19 @@ function renderSemana() {
         [4, "Quatro semanas"],
       ],
       1,
-    )}${botao("novo-cartao", "Adicionar turno ou folga")}${botao("validar", "Conferir no servidor")}${ultimaEdicao ? botao("desfazer", "Desfazer última edição") : ""}${botao("publicar", "Publicar semana", "btn-primary")}${botao("imprimir", "Imprimir publicação A4")}</div>
-    <div class="es-quadro"><aside class="es-equipe"><h3>Colaboradores</h3><p>Arraste para um dia ou toque em Adicionar.</p><input id="esBuscaEquipe" class="field-input--plain" placeholder="Pesquisar pessoa" value="${e(buscaEquipe)}" aria-label="Pesquisar colaborador"><div id="esListaEquipe"></div></aside><div class="es-semana" role="region" aria-label="Quadro semanal">${diasSemana(
+    )}${botao("novo-cartao", "Adicionar turno ou folga")}${ultimaEdicao ? botao("desfazer", "Desfazer última edição") : ""}${botao("publicar", "Publicar semana")}${botao("imprimir", "Imprimir A4")}</div></div>
+    <p class="es-status-semana">${e(atual.status)} · Revisão ${atual.revisao} · Publicação ${atual.versao}</p>
+    <div class="es-quadro"><aside class="es-equipe"><h3>${icone(ABAS[1][2])} Colaboradores</h3><p>Arraste para um dia ou toque em Adicionar.</p><input id="esBuscaEquipe" class="field-input--plain" placeholder="Pesquisar pessoa" value="${e(buscaEquipe)}" aria-label="Pesquisar colaborador"><div id="esListaEquipe"></div></aside><div class="es-semana" role="region" aria-label="Quadro semanal" tabindex="0">${diasSemana(
       semanaAtual,
     )
       .map((data) => {
         const loja = funcionamentoEm(estado.config, data),
-          lista = atual.turnos.filter((t) => t.data === data);
-        return `<section class="es-dia" data-es-dia="${data}" aria-label="${NOMES_DIAS[diaSemana(data)]} ${dataTexto(data)}"><header><h3>${NOMES_DIAS[diaSemana(data)]}</h3><span>${dataTexto(data)}</span><small>${loja.aberto ? loja.entrada + "–" + loja.saida : "Loja fechada"}</small>${feriadoEm(estado.config, data) ? `<small class="es-feriado-dia">${e(feriadoEm(estado.config, data).nome)} · ${e(feriadoEm(estado.config, data).abrangencia || "cadastrado")}</small><button type="button" class="btn-ghost" data-es-acao="abrir-calendario" data-data="${data}">Ver feriado e fonte</button>` : ""}</header><div class="es-cartoes">${lista.map(cartaoHtml).join("") || '<p class="es-vazio">Sem cartões</p>'}</div><button class="btn-ghost" data-es-acao="novo-cartao" data-data="${data}">+ Adicionar</button></section>`;
+          lista = atual.turnos.filter((t) => t.data === data),
+          feriado = feriadoEm(estado.config, data);
+        return `<section class="es-dia${loja.aberto ? "" : " es-dia-fechado"}${feriado ? " es-dia-feriado" : ""}" data-es-dia="${data}" aria-label="${NOMES_DIAS[diaSemana(data)]} ${dataTexto(data)}"><header><h3>${NOMES_DIAS[diaSemana(data)]}</h3><span>${dataTexto(data)}</span><small>${loja.aberto ? loja.entrada + "–" + loja.saida : "Loja fechada"}</small>${feriado ? `<small class="es-feriado-dia">${e(feriado.nome)} · ${e(feriado.abrangencia || "cadastrado")}</small><button type="button" class="btn-ghost" data-es-acao="abrir-calendario" data-data="${data}">Ver feriado e fonte</button>` : ""}</header><div class="es-cartoes">${lista.map(cartaoHtml).join("") || '<p class="es-vazio">Nenhum turno cadastrado</p>'}</div><button class="btn-ghost" data-es-acao="novo-cartao" data-data="${data}">+ Adicionar</button></section>`;
       })
       .join("")}</div></div>
-    <div class="card"><h3>Jornada por colaborador</h3><p>Diferenças indicam programação a conferir. Eventos, férias e implantação exigem avaliação própria do período.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Colaborador</th><th>Contrato</th><th>Limite aplicável</th><th>Planejadas</th><th>A programar</th><th>Dias</th><th>Folgas</th><th>Sábados</th><th>Sábados anteriores (12 sem.)</th><th>Horas em feriado</th><th>Equivalência prevista 2×</th></tr></thead><tbody>${resultado.resumos.map((r) => `<tr><td>${e(r.nome)}</td><td>${duracao(r.contratadas)}</td><td>${duracao(r.limite)}</td><td>${duracao(r.planejadas)}</td><td>${r.diferenca === null ? "Conferir período" : duracao(r.diferenca)}</td><td>${r.dias}</td><td>${r.repousos}</td><td>${r.sabados}</td><td>${r.sabadosHistorico}</td><td>${duracao(r.minutosFeriado || 0)}</td><td>${duracao(r.equivalenciaFeriado || 0)}</td></tr>`).join("")}</tbody></table></div></div>
-    <div class="card"><h3>Cobertura da loja</h3><div class="es-acoes">${selecao(
+    <div class="es-paineis-semana"><div class="card"><h3>${icone(ABAS[3][2])} Cobertura da loja</h3><div class="es-acoes">${selecao(
       "coberturaData",
       "Dia",
       diasSemana(semanaAtual).map((d) => [
@@ -329,7 +369,10 @@ function renderSemana() {
       "<select ",
       '<select id="esCoberturaData" ',
     )}${entrada("coberturaHora", "Horário", "time", "12:30", 'id="esCoberturaHora"')}</div><div id="esCobertura"></div></div>
-    <div class="card"><h3>Previsão de feriados</h3><p>Horas líquidas e equivalência de pagamento ou banco, conforme a decisão da data e a CCT. Confira a execução antes de lançar.</p>${(resultado.previsoesFeriados || []).map((v) => `<p><strong>${e(pessoaNome(v.pessoaId))}</strong> · ${e(v.data)} · ${e(v.feriado)} · ${duracao(v.trabalhados)} trabalhadas → ${duracao(v.equivalentes)} equivalentes · ${v.modo === "banco" ? "banco 2:1" : "pagamento 2×"}</p>`).join("") || "<p>Sem trabalho planejado em feriado nesta semana.</p>"}</div><div class="card"><h3>Conferência e regras</h3><div class="es-alertas">${alertasHtml(resultado.alertas)}</div><div id="esSugestoes">${sugestoesHtml()}</div></div>`;
+    <section class="card es-pendencias" id="esPendencias" tabindex="-1"><h3>${icone("M12 3 2 20h20zM12 9v4m0 3h.01")} Pendências e avisos</h3><div class="es-alertas">${alertasHtml(destaqueAlertas)}</div>${outrosAlertas.length ? `<details><summary>Ver todas as pendências e avisos (${alertas.length})</summary><div class="es-alertas">${alertasHtml(outrosAlertas)}</div></details>` : ""}<div id="esSugestoes">${sugestoesHtml()}</div></section></div>
+    <div class="card"><h3>Previsão de feriados</h3><p>Horas líquidas e equivalência de pagamento ou banco, conforme a decisão da data e a CCT. Confira a execução antes de lançar.</p>${(resultado.previsoesFeriados || []).map((v) => `<p><strong>${e(pessoaNome(v.pessoaId))}</strong> · ${e(v.data)} · ${e(v.feriado)} · ${duracao(v.trabalhados)} trabalhadas → ${duracao(v.equivalentes)} equivalentes · ${v.modo === "banco" ? "banco 2:1" : "pagamento 2×"}</p>`).join("") || "<p>Sem trabalho planejado em feriado nesta semana.</p>"}</div>
+
+    <div class="card"><h3>Jornada por colaborador</h3><p>Diferenças indicam programação a conferir. Eventos, férias e implantação exigem avaliação própria do período.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Colaborador</th><th>Contrato</th><th>Limite aplicável</th><th>Planejadas</th><th>A programar</th><th>Dias</th><th>Folgas</th><th>Sábados</th><th>Sábados anteriores (12 sem.)</th><th>Horas em feriado</th><th>Equivalência prevista 2×</th></tr></thead><tbody>${resultado.resumos.map((r) => `<tr><td>${e(r.nome)}</td><td>${duracao(r.contratadas)}</td><td>${duracao(r.limite)}</td><td>${duracao(r.planejadas)}</td><td>${r.diferenca === null ? "Conferir período" : duracao(r.diferenca)}</td><td>${r.dias}</td><td>${r.repousos}</td><td>${r.sabados}</td><td>${r.sabadosHistorico}</td><td>${duracao(r.minutosFeriado || 0)}</td><td>${duracao(r.equivalenciaFeriado || 0)}</td></tr>`).join("")}</tbody></table></div></div>`;
   renderListaEquipe();
   renderCobertura();
 }
@@ -357,7 +400,7 @@ function renderListaEquipe() {
           `<div class="es-colaborador" draggable="true" data-es-pessoa="${e(p.id)}"><strong>${e(p.nome)}</strong><small>${e(contratoEm(p, semanaAtual)?.principal || "Sem contrato no início da semana")}</small><button type="button" class="btn-ghost" data-es-acao="novo-cartao" data-pessoa="${e(p.id)}">Adicionar</button></div>`,
       )
       .join("") ||
-    "<p>Nenhuma pessoa encontrada. Cadastre a equipe na aba correspondente.</p>";
+    (estado.pessoas.length ? "<p>Nenhum colaborador corresponde à pesquisa.</p>" : '<p>Nenhum colaborador cadastrado.</p><button type="button" class="btn-secondary" data-es-acao="aba" data-aba="equipe">Abrir Equipe e contratos</button>');
 }
 function alertasHtml(lista) {
   return (
@@ -373,7 +416,7 @@ function sugestoesHtml() {
   const lista = estado.sugestoes || [];
   return lista.length
     ? `<h4>Trocas concretas para revisar</h4>${lista.map((s, i) => `<p>${e(s.mensagem)} <button class="btn-secondary" data-es-acao="sugestao" data-indice="${i}">Revisar efeito</button></p>`).join("")}`
-    : "<p>Sem troca válida encontrada pelo gerador para as pendências atuais. Ajuste disponibilidades, modelos ou equipe. A geração usa uma busca heurística e pode exigir revisão do gestor.</p>";
+    : "";
 }
 function renderCobertura() {
   const el = document.getElementById("esCobertura");
@@ -703,10 +746,12 @@ function novaPessoa(usuario = null) {
   );
 }
 function renderEquipeTabela(pagina) {
-  const tamanho = 20,
-    lista = estado.pessoas.slice(pagina * tamanho, (pagina + 1) * tamanho);
+  const tamanho = 20;
+  const pesquisa = document.getElementById("esFiltroEquipe").value.trim().toLocaleLowerCase("pt-BR");
+  const pessoas = estado.pessoas.filter((p) => `${p.nome} ${contratoEm(p, semanaAtual)?.principal || ""}`.toLocaleLowerCase("pt-BR").includes(pesquisa));
+  const lista = pessoas.slice(pagina * tamanho, (pagina + 1) * tamanho);
   document.getElementById("esEquipeTabela").innerHTML =
-    `<div class="table-wrap"><table class="data-table"><thead><tr><th>Nome</th><th>Função atual</th><th>Vínculo</th><th>Contratos</th><th>Ações</th></tr></thead><tbody>${lista.map((p) => `<tr><td>${e(p.nome)}</td><td>${e(contratoEm(p, semanaAtual)?.principal || "Sem vigência")}</td><td>${p.uid ? "Usuário vinculado" : "Sem acesso vinculado"}</td><td>${p.contratos.length} versão(ões)</td><td><button class="btn-secondary" data-es-acao="contrato" data-id="${p.id}">Contrato / vínculo</button><button class="btn-ghost" data-es-acao="evento" data-id="${p.id}">Férias / restrições</button></td></tr>`).join("")}</tbody></table></div><div class="es-acoes"><button class="btn-secondary" data-es-acao="pagina-equipe" data-pagina="${pagina - 1}" ${pagina ? "" : "disabled"}>Anterior</button><span>Página ${pagina + 1}</span><button class="btn-secondary" data-es-acao="pagina-equipe" data-pagina="${pagina + 1}" ${(pagina + 1) * tamanho < estado.pessoas.length ? "" : "disabled"}>Próxima</button></div>`;
+    `<div class="table-wrap"><table class="data-table"><thead><tr><th>Nome</th><th>Função atual</th><th>Vínculo</th><th>Jornada semanal</th><th>Contratos</th><th>Ações</th></tr></thead><tbody>${lista.map((p) => `<tr><td>${e(p.nome)}</td><td>${e(contratoEm(p, semanaAtual)?.principal || "Sem vigência")}</td><td>${p.uid ? "Usuário vinculado" : "Sem acesso vinculado"}</td><td>${contratoEm(p, semanaAtual) ? duracao(contratoEm(p, semanaAtual).semanais) : "—"}</td><td>${p.contratos.length} versão(ões)</td><td><button class="btn-secondary" data-es-acao="contrato" data-id="${p.id}">Contrato / vínculo</button><button class="btn-ghost" data-es-acao="evento" data-id="${p.id}">Férias / restrições</button></td></tr>`).join("")}</tbody></table></div><div class="es-acoes"><button class="btn-secondary" data-es-acao="pagina-equipe" data-pagina="${pagina - 1}" ${pagina ? "" : "disabled"}>Anterior</button><span>Página ${pagina + 1}</span><button class="btn-secondary" data-es-acao="pagina-equipe" data-pagina="${pagina + 1}" ${(pagina + 1) * tamanho < pessoas.length ? "" : "disabled"}>Próxima</button></div>`;
 }
 function editarContrato(p) {
   const ultimo = p.contratos.at(-1);
@@ -949,12 +994,13 @@ async function listarVersoes() {
       r.versoes
         .map(
           (v) =>
-            `<article class="es-versao"><strong>${e(v.tipo)} · revisão ${v.revisao} · publicação ${v.versao}</strong><p>${new Date(v.criadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} · ${e(v.usuario)} · ${e(v.motivo)}</p><button class="btn-secondary" data-es-acao="ver-versao" data-id="${e(v.id)}">Visualizar versão</button></article>`,
+            `<tr><td>${v.revisao}</td><td>${v.versao}</td><td><span class="es-status">${e(v.tipo)}</span></td><td>${new Date(v.criadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</td><td>${e(v.usuario)}</td><td>${e(v.motivo)}</td><td><button class="btn-secondary" data-es-acao="ver-versao" data-id="${e(v.id)}">Visualizar</button></td></tr>`,
         )
-        .join("") || "<p>Nenhuma versão encontrada.</p>",
+        .join(""),
     );
   const b = document.querySelector('[data-es-acao="mais-versoes"]');
   b.disabled = !cursorVersoes;
+  b.closest(".card").querySelector("[data-es-filtro]").dispatchEvent(new Event("input", { bubbles: true }));
 }
 function imprimir(publicacao) {
   const janela = document.createElement("iframe");
@@ -1018,6 +1064,7 @@ async function acao(id, b) {
     aba = b.dataset.aba;
     cursorVersoes = null;
     render();
+    root.querySelector('.es-abas [aria-pressed="true"]')?.focus();
     return;
   }
   if (id === "nova-pessoa") {
@@ -1190,18 +1237,6 @@ async function acao(id, b) {
     );
     return;
   }
-  if (id === "validar") {
-    const r = await api("avaliar", {
-      semana: semanaAtual,
-      revisao: estado.atual.revisao,
-      turnos: estado.atual.turnos,
-    });
-    estado.resultado = r.resultado;
-    estado.sugestoes = r.sugestoes;
-    render();
-    aviso("Conferência atualizada pelo servidor.");
-    return;
-  }
   if (id === "gerar") {
     const quantidade = Number(
       root.querySelector('[name="quantidadeSemanas"]').value,
@@ -1211,19 +1246,21 @@ async function acao(id, b) {
       `<p>Serão geradas ${quantidade} semana(s). Turnos e folgas fixados serão preservados. Se a equipe ou os modelos forem insuficientes, o rascunho terá pendências.</p>${entrada("motivo", "Motivo da geração", "text", "Geração de rascunho", "required")}`,
       async (f) => {
         const primeira = semanaAtual;
+        let sugestoes = [];
         for (let i = 0; i < quantidade; i++) {
           const semana = somarDias(primeira, 7 * i),
             dados = i === 0 ? estado : await api("carregar", { semana });
-          await api("gerar", {
+          const gerada = await api("gerar", {
             semana,
             revisao: dados.atual.revisao,
             turnos: dados.atual.turnos,
             motivo: String(f.get("motivo")),
           });
+          if (i === 0) sugestoes = gerada.sugestoes;
         }
         window.fecharModal();
         ultimaEdicao = null;
-        await carregar();
+        await carregar(sugestoes);
         aviso("Rascunhos gerados. Revise as pendências em cada semana.");
       },
       "Gerar e salvar rascunhos",

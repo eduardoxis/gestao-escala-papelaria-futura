@@ -173,7 +173,7 @@ export async function verificar({ avaliar, comando, pausa, pasta }) {
     clicar('desfazer');await esperar(()=>document.getElementById('esConfirmar')?.textContent==='Confirmar e salvar rascunho'&&livre());
     await submeter();await esperar(()=>livre()&&document.querySelectorAll('.es-tipo-trabalho').length===6);
     clicar('publicar');document.querySelector('#esFormulario [name="motivo"]').value='Primeira publicação de teste';await submeter();
-    await esperar(()=>livre()&&document.getElementById('escalasConteudo').textContent.includes('publicada · revisão'));
+    await esperar(()=>livre()&&document.querySelector('.es-status-semana')?.textContent.includes('publicada'));
     clicar('imprimir');await esperar(()=>document.querySelector('.es-impressao')?.contentDocument?.body.textContent.includes('Versão publicada 1'));
     const impressao=document.querySelector('.es-impressao').contentDocument;
     checar(impressao.querySelector('style').textContent.includes('A4 landscape'),'Impressão fora de A4');
@@ -182,7 +182,7 @@ export async function verificar({ avaliar, comando, pausa, pasta }) {
       document.querySelector('[data-es-acao="aba"][data-aba="'+a+'"]').click();
       await esperar(()=>livre()&&document.getElementById('esPainel').textContent.trim().length>0);
     }
-    clicar('mais-versoes');await esperar(()=>livre()&&document.querySelector('.es-versao'));
+    clicar('mais-versoes');await esperar(()=>livre()&&document.querySelector('#esVersoes tr'));
     document.querySelector('[data-es-acao="aba"][data-aba="equipe"]').click();await esperar(livre);
     clicar('nova-pessoa');await esperar(livre);checar(document.querySelector('#esFormulario [name="semanais"]').value==='40:00','Carga semanal com mais de 24h não aparece');document.getElementById('esCancelar').click();
     document.querySelector('[data-es-acao="aba"][data-aba="semana"]').click();await esperar(livre);
@@ -202,7 +202,7 @@ export async function verificar({ avaliar, comando, pausa, pasta }) {
     });
     await pausa(100);
     const layout = await avaliar(
-      `({largura:document.documentElement.clientWidth,conteudo:document.getElementById('page-escalas').scrollWidth,externo:document.getElementById('page-escalas').clientWidth})`,
+      `({largura:document.documentElement.clientWidth,conteudo:document.documentElement.scrollWidth,externo:document.documentElement.clientWidth})`,
     );
     if (layout.conteudo > layout.externo + 2)
       console.log(
@@ -280,7 +280,7 @@ async function verificarCalendario({ avaliar, comando, pausa, pasta }) {
     document.getElementById('esSemana').value='2026-11-30';document.getElementById('esSemana').dispatchEvent(new Event('change',{bubbles:true}));
     await esperar(()=>livre()&&document.getElementById('escalasConteudo').textContent.includes('Semana de 30/11/2026'));
     document.querySelector('[data-es-acao="gerar"]').click();await esperar(livre);document.getElementById('esFormulario').requestSubmit();
-    await esperar(()=>livre()&&document.querySelectorAll('.es-cartao').length===14);
+    await esperar(()=>livre()&&document.getElementById('modalBackdrop').style.display==='none'&&document.querySelector('.es-status-semana')?.textContent.includes('Revisão 1'));
     if(!document.querySelector('[data-es-dia="2026-11-30"]').textContent.includes('08:00–13:00'))throw Error('Gerador não usou horário escolhido');
     document.querySelector('[data-es-acao="aba"][data-aba="calendario"]').click();await esperar(()=>document.getElementById('calMes')&&livre());
     document.getElementById('toastContainer').replaceChildren();

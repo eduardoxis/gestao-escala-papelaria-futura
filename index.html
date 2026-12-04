@@ -12,20 +12,32 @@
     <link rel="stylesheet" href="css/loading.css" />
     <link rel="stylesheet" href="css/escalas.css" />
     <link rel="stylesheet" href="css/calendario.css" />
+    <link rel="stylesheet" href="css/layout.css" />
   </head>
   <body>
     <header id="cabecalhoApp" class="app-header" hidden>
-      <a class="app-marca" href="/"
-        ><img src="img/logo.png" alt="" /><span
-          >Gestão Escala <strong>Papelaria Futura</strong
-          ><small>Equipe, jornadas e calendário da loja</small></span
-        ></a
-      >
-      <div id="acoesSessao">
-        <span id="nomeUsuario"></span
-        ><button class="btn-secondary" id="btnBackup" hidden>
-          Baixar backup</button
-        ><button class="btn-ghost" id="btnSair">Sair</button>
+      <a class="app-marca" href="/">
+        <img src="img/logo.png" alt="" />
+        <strong>Papelaria Futura</strong>
+      </a>
+      <div class="app-titulo">
+        <strong>Gestão de Escalas</strong>
+        <small>Equipe, jornadas e calendário da loja</small>
+      </div>
+      <div id="acoesSessao" hidden>
+        <button class="btn-secondary app-notificacoes" id="btnPendencias" type="button" aria-label="Consultar pendências" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" /></svg>
+        </button>
+        <details class="app-conta">
+          <summary>
+            <span id="avatarUsuario" aria-hidden="true"></span>
+            <span><strong id="nomeUsuario"></strong><small id="cargoUsuario"></small></span>
+          </summary>
+          <div class="app-conta-menu">
+            <button class="btn-ghost" id="btnBackup" hidden>Baixar backup</button>
+            <button class="btn-ghost" id="btnSair">Sair</button>
+          </div>
+        </details>
       </div>
     </header>
     <main>

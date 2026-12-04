@@ -153,10 +153,50 @@ try {
     "Login não abriu escalas",
   );
   assert.equal(await avaliar(cabecalhoOculto), false, "Cabeçalho oculto nas escalas");
+  assert.equal(await avaliar('document.body.textContent.includes("Conferir no servidor")'), false);
+  const larguras = [320, 360, 375, 390, 414, 430, 480, 600, 768, 820, 1024, 1280, 1366, 1440, 1920, 2560, 3840];
+  const paisagem = [[740, 360], [844, 390], [1024, 768], [1180, 820]];
+  const telas = [
+    ...larguras.map((width) => [width, width < 768 ? 844 : 900]),
+    ...paisagem,
+  ];
+  const secoes = await avaliar('[...document.querySelectorAll(".es-abas button")].map((b) => b.dataset.aba)');
+  assert.equal(secoes.length, 9);
+  for (const [largura, altura] of telas) {
+    await comando("Emulation.setDeviceMetricsOverride", {
+      width: largura,
+      height: altura,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    for (const aba of secoes) {
+      const estadoVisual = await avaliar(`(async () => {
+        const seletor = '.es-abas [data-aba="' + ${JSON.stringify(aba)} + '"]';
+        document.querySelector(seletor).click();
+        const painel = document.querySelector('#esPainel');
+        for (let i = 0; i < 100 && painel.querySelector('[aria-busy="true"]'); i++) {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        return {
+          selecionada: document.querySelector(seletor).getAttribute('aria-pressed'),
+          vazia: !painel.textContent.trim(),
+          excedeu: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        };
+      })()`);
+      assert.deepEqual(estadoVisual, { selecionada: "true", vazia: false, excedeu: false }, `${aba} em ${largura}×${altura}`);
+    }
+  }
+  await comando("Emulation.clearDeviceMetricsOverride");
+  console.log(`OK LAYOUT: ${secoes.length} seções em ${telas.length} dimensões.`);
+  await comando("Page.reload");
+  for (let i = 0; i < 200; i++) {
+    if (await avaliar('!!document.getElementById("esSemana")')) break;
+    await pausa(50);
+  }
   await verificar({ avaliar, comando, pausa, pasta });
   await comando("Browser.setDownloadBehavior", { behavior: "deny" });
   await avaliar(
-    `window.__backupTexto=null;const criar=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>window.__backupTexto=t);return criar(b);};document.getElementById('btnBackup').click();`,
+    `window.__backupTexto=null;const criar=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>window.__backupTexto=t);return criar(b);};document.querySelector('.app-conta summary').click();document.getElementById('btnBackup').click();`,
   );
   for (let i = 0; i < 200; i++) {
     if (
