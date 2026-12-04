@@ -378,7 +378,7 @@ function renderSemana() {
       "<select ",
       '<select id="esCoberturaData" ',
     )}${entrada("coberturaHora", "Horário", "time", "12:30", 'id="esCoberturaHora"')}</div><div id="esCobertura"></div></div>
-    <section class="card es-pendencias" id="esPendencias" tabindex="-1"><h3>${icone("M12 3 2 20h20zM12 9v4m0 3h.01")} Pendências e avisos</h3><div class="es-alertas">${alertasHtml(destaqueAlertas)}</div>${outrosAlertas.length ? `<details><summary>Ver todas as pendências e avisos (${alertas.length})</summary><div class="es-alertas">${alertasHtml(outrosAlertas)}</div></details>` : ""}<div id="esSugestoes">${sugestoesHtml()}</div></section></div>
+    <section class="card es-pendencias" id="esPendencias" tabindex="-1"><h3>${icone("M12 3 2 20h20zM12 9v4m0 3h.01")} Pendências e avisos</h3><div class="es-alertas">${alertasHtml(destaqueAlertas)}</div>${outrosAlertas.length ? `<details><summary>Ver todas as pendências e avisos (${alertas.length})</summary><div class="es-alertas">${alertasHtml(outrosAlertas)}</div></details>` : ""}${dicasDeFolga(resultado.resumos)}<div id="esSugestoes">${sugestoesHtml()}</div></section></div>
     <div class="card"><h3>Previsão de feriados</h3><p>Horas líquidas e equivalência de pagamento ou banco, conforme a decisão da data e a CCT. Confira a execução antes de lançar.</p>${(resultado.previsoesFeriados || []).map((v) => `<p><strong>${e(pessoaNome(v.pessoaId))}</strong> · ${e(v.data)} · ${e(v.feriado)} · ${duracao(v.trabalhados)} trabalhadas → ${duracao(v.equivalentes)} equivalentes · ${v.modo === "banco" ? "banco 2:1" : "pagamento 2×"}</p>`).join("") || "<p>Sem trabalho planejado em feriado nesta semana.</p>"}</div>
 
     <div class="card"><h3>Jornada por colaborador</h3><p>Diferenças indicam programação a conferir. Eventos, férias e implantação exigem avaliação própria do período.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Colaborador</th><th>Contrato</th><th>Limite aplicável</th><th>Planejadas</th><th>A programar</th><th>Dias</th><th>Folgas</th><th>Sábados</th><th>Sábados anteriores (12 sem.)</th><th>Horas em feriado</th><th>Equivalência prevista 2×</th></tr></thead><tbody>${resultado.resumos.map((r) => `<tr><td>${e(r.nome)}</td><td>${duracao(r.contratadas)}</td><td>${duracao(r.limite)}</td><td>${duracao(r.planejadas)}</td><td>${r.diferenca === null ? "Conferir período" : duracao(r.diferenca)}</td><td>${r.dias}</td><td>${r.repousos}</td><td>${r.sabados}</td><td>${r.sabadosHistorico}</td><td>${duracao(r.minutosFeriado || 0)}</td><td>${duracao(r.equivalenciaFeriado || 0)}</td></tr>`).join("")}</tbody></table></div></div></details>`;
@@ -420,6 +420,24 @@ function alertasHtml(lista) {
       )
       .join("") || "<p>Conferência concluída sem pendências obrigatórias.</p>"
   );
+}
+function dicasDeFolga(resumos) {
+  const dicas = resumos.map((resumo) => {
+    const carga = Math.min(resumo.contratadas, resumo.limite);
+    if (!Number.isFinite(carga) || carga <= 0) return "";
+    const base = Math.floor(carga / 5);
+    const extras = carga % 5;
+    const distribuicao = extras
+      ? `${5 - extras}× ${duracao(base)} e ${extras}× ${duracao(base + 1)}`
+      : `${duracao(base)} por dia`;
+    const acimaDoPadrao = Math.ceil(carga / 5) > 480;
+    const alerta = acimaDoPadrao
+      ? ` A média ultrapassa o padrão de 8h do sistema. Com 8h por dia, cinco dias somam 40h e faltam ${duracao(carga - 2400)} para essa carga.`
+      : "";
+    return `<li><strong>${e(resumo.nome)}</strong> · ${duracao(carga)} na semana → ${distribuicao}.${alerta}</li>`;
+  }).filter(Boolean);
+  if (!dicas.length) return "";
+  return `<details><summary>Dicas para planejar duas folgas</summary><p>Estimativa para cinco dias de trabalho, em horas líquidas. Confira as pendências da escala antes de publicar.</p><ul>${dicas.join("")}</ul></details>`;
 }
 function sugestoesHtml() {
   const lista = estado.sugestoes || [];
