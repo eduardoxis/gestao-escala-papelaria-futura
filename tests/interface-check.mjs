@@ -138,6 +138,9 @@ try {
       break;
     await pausa(50);
   }
+  const cabecalhoOculto =
+    'getComputedStyle(document.querySelector(".app-header")).display === "none"';
+  assert.ok(await avaliar(cabecalhoOculto), "Cabeçalho visível no login");
   await avaliar(
     `document.getElementById('email').value='teste@example.test';document.getElementById('senha').value='senhaQA';document.getElementById('formLogin').requestSubmit();`,
   );
@@ -149,6 +152,7 @@ try {
     await avaliar('!!document.getElementById("esSemana")'),
     "Login não abriu escalas",
   );
+  assert.equal(await avaliar(cabecalhoOculto), false, "Cabeçalho oculto nas escalas");
   await verificar({ avaliar, comando, pausa, pasta });
   await comando("Browser.setDownloadBehavior", { behavior: "deny" });
   await avaliar(
@@ -183,6 +187,7 @@ try {
     ),
     "Sair não protegeu a tela",
   );
+  assert.ok(await avaliar(cabecalhoOculto), "Cabeçalho visível após sair");
   console.log(
     "OK APLICATIVO INDEPENDENTE: login, sessão restaurada, escalas, calendário, publicação, impressão e logout. " +
       pasta,

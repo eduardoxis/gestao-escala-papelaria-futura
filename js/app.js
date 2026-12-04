@@ -67,7 +67,7 @@ acompanharSessao(async (usuario) => {
   }
   el("acesso").hidden = !!usuario;
   el("estadoSessao").hidden = !usuario;
-  el("acoesSessao").hidden = !usuario;
+  el("cabecalhoApp").hidden = !usuario;
   if (!usuario) {
     el("estadoSessao").hidden = true;
     return;
