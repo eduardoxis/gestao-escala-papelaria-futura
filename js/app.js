@@ -66,12 +66,9 @@ acompanharSessao(async (usuario) => {
     return;
   }
   el("acesso").hidden = !!usuario;
-  el("estadoSessao").hidden = !usuario;
+  el("estadoSessao").hidden = true;
   el("cabecalhoApp").hidden = !usuario;
-  if (!usuario) {
-    el("estadoSessao").hidden = true;
-    return;
-  }
+  if (!usuario) return;
   try {
     const perfil = await perfilAtual();
     if (auth.currentUser?.uid !== usuario.uid) return;
@@ -85,7 +82,6 @@ acompanharSessao(async (usuario) => {
     el("btnBackup").hidden = !(
       temCargo(perfil, "admin") || temCargo(perfil, "gestor_escalas")
     );
-    el("estadoSessao").hidden = true;
     el("page-escalas").hidden = false;
     iniciou = true;
     iniciarEscalas(usuario, perfil);
@@ -93,6 +89,7 @@ acompanharSessao(async (usuario) => {
       new CustomEvent("navegacao", { detail: { page: "escalas" } }),
     );
   } catch (erro) {
+    if (auth.currentUser?.uid !== usuario.uid) return;
     const sec = el("estadoSessao");
     sec.replaceChildren();
     const titulo = document.createElement("h1");
@@ -104,5 +101,6 @@ acompanharSessao(async (usuario) => {
     tentar.textContent = "Tentar novamente";
     tentar.onclick = () => location.reload();
     sec.append(titulo, texto, tentar);
+    sec.hidden = false;
   }
 });
