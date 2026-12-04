@@ -138,6 +138,29 @@ main { max-width: none; padding: 0 var(--layout-gutter) 32px; }
   color: var(--blue-950);
 }
 .es-abas .es-icone { width: 19px; height: 19px; }
+.es-abas.es-navegacao-simples {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.es-navegacao-simples > button { flex: 0 1 auto; }
+.es-navegacao-simples > details[open] { flex-basis: 100%; }
+.es-navegacao-simples summary {
+  display: list-item;
+  width: fit-content;
+  padding: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--gray-700);
+}
+.es-abas-secundarias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--gray-200);
+}
+.es-abas-secundarias button { flex: 0 1 auto; }
 .es-abas button:hover:not([aria-pressed="true"]) { background: var(--blue-050); }
 .es-toolbar { align-items: center; gap: 12px; margin-bottom: 14px; }
 .es-toolbar h2 { font-size: clamp(20px, 1.6vw, 28px); }

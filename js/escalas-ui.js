@@ -152,7 +152,11 @@ export function iniciarEscalas(usuario, perfil) {
       aba = "semana";
       render();
     }
-    document.getElementById("esPendencias")?.focus();
+    const pendencias = document.getElementById("esPendencias");
+    if (pendencias) {
+      pendencias.closest("details").open = true;
+      pendencias.focus();
+    }
   };
   root.addEventListener("click", (evento) => {
     const b = evento.target.closest("[data-es-acao]");
@@ -249,9 +253,14 @@ function render() {
   const [, secao, desenho] = ABAS.find(([id]) => id === aba) || ABAS[0];
   const semanaVisivel = !gestor || aba === "semana";
   const usaSemana = semanaVisivel || ["historico", "versoes"].includes(aba);
-  const nav = gestor ? `<nav class="es-abas" aria-label="Gestão de escalas">${ABAS.map(
-    ([id, nome, path]) => `<button type="button" data-es-acao="aba" data-aba="${id}" aria-pressed="${aba === id}">${icone(path)}${nome}</button>`,
-  ).join("")}</nav>` : "";
+  const principais = ["semana", "equipe", "calendario"];
+  const rotulos = { semana: "Escala", equipe: "Equipe", calendario: "Calendário" };
+  const abaBotao = ([id, nome, path]) =>
+    `<button type="button" data-es-acao="aba" data-aba="${id}" aria-pressed="${aba === id}">${icone(path)}${rotulos[id] || nome}</button>`;
+  const nav = gestor ? `<nav class="es-abas es-navegacao-simples" aria-label="Gestão de escalas">
+    ${ABAS.filter(([id]) => principais.includes(id)).map(abaBotao).join("")}
+    <details ${principais.includes(aba) ? "" : "open"}><summary>Mais opções</summary><div class="es-abas-secundarias">${ABAS.filter(([id]) => !principais.includes(id)).map(abaBotao).join("")}</div></details>
+  </nav>` : "";
   const rolagem = root.querySelector(".es-abas")?.scrollLeft || 0;
   root.innerHTML = `${nav}<div class="es-toolbar"><div class="es-titulo"><span class="es-titulo-icone">${icone(desenho)}</span><div><h2>${semanaVisivel ? `Semana de ${dataTexto(semanaAtual)}` : secao}</h2>${semanaVisivel ? `<p>Período: ${dataTexto(semanaAtual)} a ${dataTexto(somarDias(semanaAtual, 6))}</p>` : ""}</div></div>
     ${usaSemana ? `<div class="es-acoes es-controles-semana">${botao("anterior", "‹ Semana anterior")}${entrada("semana", "Semana de referência", "date", semanaAtual, 'id="esSemana"')}${botao("proxima", "Próxima semana ›")}<button type="button" class="btn-secondary" data-es-acao="atualizar" aria-label="Atualizar semana">${icone("M20 7a9 9 0 1 0 1 8M20 3v5h-5")}</button></div>` : ""}</div><div id="esPainel"></div>`;
@@ -345,7 +354,7 @@ function renderSemana() {
         [4, "Quatro semanas"],
       ],
       1,
-    )}${botao("novo-cartao", "Adicionar turno ou folga")}${ultimaEdicao ? botao("desfazer", "Desfazer última edição") : ""}${botao("publicar", "Publicar semana")}${botao("imprimir", "Imprimir A4")}</div></div>
+    )}${botao("nova-folga", "+ Registrar folga", "btn-primary")}${botao("novo-cartao", "+ Adicionar turno")}${ultimaEdicao ? botao("desfazer", "Desfazer última edição") : ""}${botao("publicar", "Publicar semana")}${botao("imprimir", "Imprimir A4")}</div></div>
     <p class="es-status-semana">${e(atual.status)} · Revisão ${atual.revisao} · Publicação ${atual.versao}</p>
     <div class="es-quadro"><aside class="es-equipe"><h3>${icone(ABAS[1][2])} Colaboradores</h3><p>Arraste para um dia ou toque em Adicionar.</p><input id="esBuscaEquipe" class="field-input--plain" placeholder="Pesquisar pessoa" value="${e(buscaEquipe)}" aria-label="Pesquisar colaborador"><div id="esListaEquipe"></div></aside><div class="es-semana" role="region" aria-label="Quadro semanal" tabindex="0">${diasSemana(
       semanaAtual,
@@ -357,7 +366,7 @@ function renderSemana() {
         return `<section class="es-dia${loja.aberto ? "" : " es-dia-fechado"}${feriado ? " es-dia-feriado" : ""}" data-es-dia="${data}" aria-label="${NOMES_DIAS[diaSemana(data)]} ${dataTexto(data)}"><header><h3>${NOMES_DIAS[diaSemana(data)]}</h3><span>${dataTexto(data)}</span><small>${loja.aberto ? loja.entrada + "–" + loja.saida : "Loja fechada"}</small>${feriado ? `<small class="es-feriado-dia">${e(feriado.nome)} · ${e(feriado.abrangencia || "cadastrado")}</small><button type="button" class="btn-ghost" data-es-acao="abrir-calendario" data-data="${data}">Ver feriado e fonte</button>` : ""}</header><div class="es-cartoes">${lista.map(cartaoHtml).join("") || '<p class="es-vazio">Nenhum turno cadastrado</p>'}</div><button class="btn-ghost" data-es-acao="novo-cartao" data-data="${data}">+ Adicionar</button></section>`;
       })
       .join("")}</div></div>
-    <div class="es-paineis-semana"><div class="card"><h3>${icone(ABAS[3][2])} Cobertura da loja</h3><div class="es-acoes">${selecao(
+    <details class="card es-detalhes-semana"><summary>Detalhes da semana (${alertas.length} pendências e avisos)</summary><div class="es-paineis-semana"><div class="card"><h3>${icone(ABAS[3][2])} Cobertura da loja</h3><div class="es-acoes">${selecao(
       "coberturaData",
       "Dia",
       diasSemana(semanaAtual).map((d) => [
@@ -372,7 +381,7 @@ function renderSemana() {
     <section class="card es-pendencias" id="esPendencias" tabindex="-1"><h3>${icone("M12 3 2 20h20zM12 9v4m0 3h.01")} Pendências e avisos</h3><div class="es-alertas">${alertasHtml(destaqueAlertas)}</div>${outrosAlertas.length ? `<details><summary>Ver todas as pendências e avisos (${alertas.length})</summary><div class="es-alertas">${alertasHtml(outrosAlertas)}</div></details>` : ""}<div id="esSugestoes">${sugestoesHtml()}</div></section></div>
     <div class="card"><h3>Previsão de feriados</h3><p>Horas líquidas e equivalência de pagamento ou banco, conforme a decisão da data e a CCT. Confira a execução antes de lançar.</p>${(resultado.previsoesFeriados || []).map((v) => `<p><strong>${e(pessoaNome(v.pessoaId))}</strong> · ${e(v.data)} · ${e(v.feriado)} · ${duracao(v.trabalhados)} trabalhadas → ${duracao(v.equivalentes)} equivalentes · ${v.modo === "banco" ? "banco 2:1" : "pagamento 2×"}</p>`).join("") || "<p>Sem trabalho planejado em feriado nesta semana.</p>"}</div>
 
-    <div class="card"><h3>Jornada por colaborador</h3><p>Diferenças indicam programação a conferir. Eventos, férias e implantação exigem avaliação própria do período.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Colaborador</th><th>Contrato</th><th>Limite aplicável</th><th>Planejadas</th><th>A programar</th><th>Dias</th><th>Folgas</th><th>Sábados</th><th>Sábados anteriores (12 sem.)</th><th>Horas em feriado</th><th>Equivalência prevista 2×</th></tr></thead><tbody>${resultado.resumos.map((r) => `<tr><td>${e(r.nome)}</td><td>${duracao(r.contratadas)}</td><td>${duracao(r.limite)}</td><td>${duracao(r.planejadas)}</td><td>${r.diferenca === null ? "Conferir período" : duracao(r.diferenca)}</td><td>${r.dias}</td><td>${r.repousos}</td><td>${r.sabados}</td><td>${r.sabadosHistorico}</td><td>${duracao(r.minutosFeriado || 0)}</td><td>${duracao(r.equivalenciaFeriado || 0)}</td></tr>`).join("")}</tbody></table></div></div>`;
+    <div class="card"><h3>Jornada por colaborador</h3><p>Diferenças indicam programação a conferir. Eventos, férias e implantação exigem avaliação própria do período.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Colaborador</th><th>Contrato</th><th>Limite aplicável</th><th>Planejadas</th><th>A programar</th><th>Dias</th><th>Folgas</th><th>Sábados</th><th>Sábados anteriores (12 sem.)</th><th>Horas em feriado</th><th>Equivalência prevista 2×</th></tr></thead><tbody>${resultado.resumos.map((r) => `<tr><td>${e(r.nome)}</td><td>${duracao(r.contratadas)}</td><td>${duracao(r.limite)}</td><td>${duracao(r.planejadas)}</td><td>${r.diferenca === null ? "Conferir período" : duracao(r.diferenca)}</td><td>${r.dias}</td><td>${r.repousos}</td><td>${r.sabados}</td><td>${r.sabadosHistorico}</td><td>${duracao(r.minutosFeriado || 0)}</td><td>${duracao(r.equivalenciaFeriado || 0)}</td></tr>`).join("")}</tbody></table></div></div></details>`;
   renderListaEquipe();
   renderCobertura();
 }
@@ -513,7 +522,7 @@ function editarTurno(
       ? "Registrar histórico conhecido"
       : copiar
         ? "Copiar cartão"
-        : "Editar turno ou folga",
+        : original.id ? "Editar turno ou folga" : original.tipo === "folga" ? "Registrar folga" : "Adicionar turno",
     `${selecao("pessoaId", "Colaborador", opcoesPessoas(), t.pessoaId)}${entrada("data", "Data", "date", data, "required")}${selecao(
       "tipo",
       "Situação",
@@ -525,10 +534,10 @@ function editarTurno(
         ["feriado", "Feriado"],
       ],
       t.tipo || "trabalho",
-    )}${entrada("funcao", "Função neste turno", "text", t.funcao || contratoEm(p, data)?.principal || "")}
+    )}<div id="esCamposTrabalho" class="es-form">${entrada("funcao", "Função neste turno", "text", t.funcao || contratoEm(p, data)?.principal || "")}
     <div class="es-form-grid">${entrada("entrada", "Entrada", "time", t.entrada)}${entrada("almoco", "Saída para almoço", "time", t.almoco)}${entrada("retorno", "Retorno", "time", t.retorno)}${entrada("saida", "Saída final", "time", t.saida)}</div>
-    <fieldset><legend>Mudanças de função durante a jornada</legend><div id="esTrocasFuncao"></div><button type="button" class="btn-secondary" id="esNovaTroca">Adicionar mudança de função</button></fieldset>
-    <div id="esHorasDia" role="status"></div>${check("fixado", "Fixar este turno ou folga ao gerar novamente", !!t.fixado)}
+    <details><summary>Opções adicionais do turno</summary><fieldset><legend>Mudanças de função durante a jornada</legend><div id="esTrocasFuncao"></div><button type="button" class="btn-secondary" id="esNovaTroca">Adicionar mudança de função</button></fieldset>
+
     ${selecao(
       "compensacaoFeriado",
       "Previsão para este colaborador no feriado",
@@ -539,7 +548,7 @@ function editarTurno(
       ],
       t.compensacaoFeriado || "",
     )}
-    ${entrada("atividadeInterna", "Atividade real fora do atendimento (quando houver)", "text", t.atividadeInterna, 'maxlength="1000"')}${entrada("autorizadoPor", "Responsável pela autorização da atividade", "text", t.autorizadoPor)}${entrada("condicoesFeriado", "Condições da CCT atendidas no feriado", "text", t.condicoesFeriado, 'maxlength="2000"')}
+    ${entrada("atividadeInterna", "Atividade real fora do atendimento (quando houver)", "text", t.atividadeInterna, 'maxlength="1000"')}${entrada("autorizadoPor", "Responsável pela autorização da atividade", "text", t.autorizadoPor)}${entrada("condicoesFeriado", "Condições da CCT atendidas no feriado", "text", t.condicoesFeriado, 'maxlength="2000"')}</details><div id="esHorasDia" role="status"></div></div>${check("fixado", "Manter este registro ao gerar novamente", !!t.fixado)}
     ${historico ? entrada("motivo", "Origem dos dados / motivo", "text", "", 'required maxlength="1000"') : ""}
     ${original.id && !historico ? '<button type="button" class="btn-danger" id="esRemoverCartao">Remover cartão e conferir efeito</button>' : ""}`,
     async (f) => {
@@ -629,6 +638,7 @@ function editarTurno(
   document.getElementById("esNovaTroca").onclick = () => adicionarTroca();
   (t.trocas || []).forEach(adicionarTroca);
   const atualizar = () => {
+    document.getElementById("esCamposTrabalho").hidden = form.elements.tipo.value !== "trabalho";
     const f = new FormData(form),
       j = jornada(Object.fromEntries(f));
     document.getElementById("esHorasDia").textContent = j.valida
@@ -1211,9 +1221,9 @@ async function acao(id, b) {
     );
     return;
   }
-  if (id === "novo-cartao") {
+  if (id === "novo-cartao" || id === "nova-folga") {
     editarTurno(
-      { pessoaId: b.dataset.pessoa, tipo: "trabalho" },
+      { pessoaId: b.dataset.pessoa, tipo: id === "nova-folga" ? "folga" : "trabalho" },
       b.dataset.data,
     );
     return;
