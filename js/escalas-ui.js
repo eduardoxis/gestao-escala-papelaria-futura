@@ -221,7 +221,7 @@ export function iniciarEscalas(usuario, perfil) {
         return;
       }
       editarTurno(
-        t || { pessoaId: dados.pessoaId, tipo: "trabalho" },
+        t || { pessoaId: dados.pessoaId, tipo: "folga" },
         dia.dataset.esDia,
       );
     } catch {
@@ -356,14 +356,16 @@ function renderSemana() {
       1,
     )}${botao("nova-folga", "+ Registrar folga", "btn-primary")}${botao("novo-cartao", "+ Adicionar turno")}${ultimaEdicao ? botao("desfazer", "Desfazer última edição") : ""}${botao("publicar", "Publicar semana")}${botao("imprimir", "Imprimir A4")}</div></div>
     <p class="es-status-semana">${e(atual.status)} · Revisão ${atual.revisao} · Publicação ${atual.versao}</p>
-    <div class="es-quadro"><aside class="es-equipe"><h3>${icone(ABAS[1][2])} Colaboradores</h3><p>Arraste para um dia ou toque em Adicionar.</p><input id="esBuscaEquipe" class="field-input--plain" placeholder="Pesquisar pessoa" value="${e(buscaEquipe)}" aria-label="Pesquisar colaborador"><div id="esListaEquipe"></div></aside><div class="es-semana" role="region" aria-label="Quadro semanal" tabindex="0">${diasSemana(
+    <div class="es-quadro"><aside class="es-equipe"><h3>${icone(ABAS[1][2])} Colaboradores</h3><p>Arraste um nome para o dia de folga ou use + Folga na coluna do dia.</p><input id="esBuscaEquipe" class="field-input--plain" placeholder="Pesquisar pessoa" value="${e(buscaEquipe)}" aria-label="Pesquisar colaborador"><div id="esListaEquipe"></div></aside><div class="es-semana" role="region" aria-label="Quadro semanal" tabindex="0">${diasSemana(
       semanaAtual,
     )
       .map((data) => {
         const loja = funcionamentoEm(estado.config, data),
           lista = atual.turnos.filter((t) => t.data === data),
           feriado = feriadoEm(estado.config, data);
-        return `<section class="es-dia${loja.aberto ? "" : " es-dia-fechado"}${feriado ? " es-dia-feriado" : ""}" data-es-dia="${data}" aria-label="${NOMES_DIAS[diaSemana(data)]} ${dataTexto(data)}"><header><h3>${NOMES_DIAS[diaSemana(data)]}</h3><span>${dataTexto(data)}</span><small>${loja.aberto ? loja.entrada + "–" + loja.saida : "Loja fechada"}</small>${feriado ? `<small class="es-feriado-dia">${e(feriado.nome)} · ${e(feriado.abrangencia || "cadastrado")}</small><button type="button" class="btn-ghost" data-es-acao="abrir-calendario" data-data="${data}">Ver feriado e fonte</button>` : ""}</header><div class="es-cartoes">${lista.map(cartaoHtml).join("") || '<p class="es-vazio">Nenhum turno cadastrado</p>'}</div><button class="btn-ghost" data-es-acao="novo-cartao" data-data="${data}">+ Adicionar</button></section>`;
+        const folgas = lista.filter((turno) => turno.tipo === "folga").length;
+        const trabalhando = lista.filter((turno) => turno.tipo === "trabalho").length;
+        return `<section class="es-dia${loja.aberto ? "" : " es-dia-fechado"}${feriado ? " es-dia-feriado" : ""}" data-es-dia="${data}" aria-label="${NOMES_DIAS[diaSemana(data)]} ${dataTexto(data)}"><header><h3>${NOMES_DIAS[diaSemana(data)]}</h3><span>${dataTexto(data)}</span><small>${loja.aberto ? loja.entrada + "–" + loja.saida : "Loja fechada"}</small>${feriado ? `<small class="es-feriado-dia">${e(feriado.nome)} · ${e(feriado.abrangencia || "cadastrado")}</small><button type="button" class="btn-ghost" data-es-acao="abrir-calendario" data-data="${data}">Ver feriado e fonte</button>` : ""}</header><p class="es-contagem-dia">${folgas} ${folgas === 1 ? "folga" : "folgas"} · ${trabalhando} em turno</p><button type="button" class="btn-ghost" data-es-acao="nova-folga" data-data="${data}">+ Folga</button><div class="es-cartoes">${lista.map(cartaoHtml).join("") || '<p class="es-vazio">Nenhum turno cadastrado</p>'}</div><button class="btn-ghost" data-es-acao="novo-cartao" data-data="${data}">+ Turno</button></section>`;
       })
       .join("")}</div></div>
     <details class="card es-detalhes-semana"><summary>Detalhes da semana (${alertas.length} pendências e avisos)</summary><div class="es-paineis-semana"><div class="card"><h3>${icone(ABAS[3][2])} Cobertura da loja</h3><div class="es-acoes">${selecao(
@@ -406,17 +408,35 @@ function renderListaEquipe() {
       )
       .map(
         (p) =>
-          `<div class="es-colaborador" draggable="true" data-es-pessoa="${e(p.id)}"><strong>${e(p.nome)}</strong><small>${e(contratoEm(p, semanaAtual)?.principal || "Sem contrato no início da semana")}</small><button type="button" class="btn-ghost" data-es-acao="novo-cartao" data-pessoa="${e(p.id)}">Adicionar</button></div>`,
+          `<div class="es-colaborador" draggable="true" data-es-pessoa="${e(p.id)}"><strong>${e(p.nome)}</strong><small>${e(contratoEm(p, semanaAtual)?.principal || "Sem contrato no início da semana")}</small><button type="button" class="btn-ghost" data-es-acao="nova-folga" data-pessoa="${e(p.id)}">Dar folga</button></div>`,
       )
       .join("") ||
     (estado.pessoas.length ? "<p>Nenhum colaborador corresponde à pesquisa.</p>" : '<p>Nenhum colaborador cadastrado.</p><button type="button" class="btn-secondary" data-es-acao="aba" data-aba="equipe">Abrir Equipe e contratos</button>');
 }
+const DICAS_PENDENCIAS = {
+  diaria: "Reduza as horas líquidas do turno até o limite indicado. Confira se a distribuição cabe nos demais dias sem comprometer as folgas.",
+  semanal: "Reduza ou redistribua os turnos até respeitar o limite semanal indicado.",
+  dias: "Transforme um dos dias trabalhados em folga e confira se a cobertura da loja continua atendida.",
+  intervalo: "Ajuste o início e o fim do intervalo conforme a duração indicada. Confira a cobertura durante a pausa.",
+  interjornada: "Antecipe a saída do primeiro turno ou adie a entrada do próximo até cumprir o descanso indicado.",
+  "repouso-continuo": "Reorganize os turnos ao redor da folga para garantir o descanso contínuo indicado.",
+  repouso35: "Reorganize os turnos ao redor da folga para garantir o descanso indicado.",
+  disponibilidade: "Mova o turno para dentro da disponibilidade cadastrada ou escale outra pessoa habilitada.",
+  sobreposicao: "Ajuste ou remova um dos registros da mesma pessoa na data indicada.",
+  "a-programar": "Confira a carga restante. Distribua horas apenas onde houver disponibilidade, cobertura a atender e margem dentro dos limites da jornada.",
+  "dia-pendente": "Registre a situação do dia conforme a escala real da pessoa.",
+  historico: "Registre a jornada ou o descanso anterior em Histórico anterior para que o sistema consiga verificar o intervalo.",
+  cobertura: "Reforce a função e a faixa indicadas com um colaborador habilitado. Use a prévia para conferir se a troca não abre outra lacuna.",
+  "cobertura-config": "Abra Cobertura mínima, cadastre as faixas indispensáveis e salve a confirmação.",
+  "feriado-decisao": "Abra o Calendário e confira o funcionamento cadastrado para a data antes de ajustar os turnos.",
+  "loja-fechada": "Confira o funcionamento no Calendário. Ajuste o turno conforme a decisão registrada para a data.",
+};
 function alertasHtml(lista) {
   return (
     lista
       .map(
         (a) =>
-          `<article class="es-alerta es-alerta-${a.nivel}"><strong>${a.nivel === "erro" ? "Pendência" : "Aviso"}${a.pessoaId ? " · " + e(pessoaNome(a.pessoaId)) : ""}</strong><p>${e(a.mensagem)}</p><small>${e(a.regra.artigo)} · ${e(a.regra.inicio)}${a.regra.fim ? " a " + e(a.regra.fim) : ""}</small>${a.regra.fonte ? `<a href="${e(a.regra.fonte)}" target="_blank" rel="noopener noreferrer">Consultar fonte</a>` : ""}</article>`,
+          `<article class="es-alerta es-alerta-${a.nivel}"><strong>${a.nivel === "erro" ? "Pendência" : "Aviso"}${a.pessoaId ? " · " + e(pessoaNome(a.pessoaId)) : ""}</strong><p>${e(a.mensagem)}</p>${Object.hasOwn(DICAS_PENDENCIAS, a.codigo) ? `<p><strong>Como resolver</strong> ${DICAS_PENDENCIAS[a.codigo]}</p>` : ""}<small>${e(a.regra.artigo)} · ${e(a.regra.inicio)}${a.regra.fim ? " a " + e(a.regra.fim) : ""}</small>${a.regra.fonte ? `<a href="${e(a.regra.fonte)}" target="_blank" rel="noopener noreferrer">Consultar fonte</a>` : ""}</article>`,
       )
       .join("") || "<p>Conferência concluída sem pendências obrigatórias.</p>"
   );
@@ -431,10 +451,8 @@ function dicasDeFolga(resumos) {
       ? `${5 - extras}× ${duracao(base)} e ${extras}× ${duracao(base + 1)}`
       : `${duracao(base)} por dia`;
     const acimaDoPadrao = Math.ceil(carga / 5) > 480;
-    const alerta = acimaDoPadrao
-      ? ` A média ultrapassa o padrão de 8h do sistema. Com 8h por dia, cinco dias somam 40h e faltam ${duracao(carga - 2400)} para essa carga.`
-      : "";
-    return `<li><strong>${e(resumo.nome)}</strong> · ${duracao(carga)} na semana → ${distribuicao}.${alerta}</li>`;
+    if (acimaDoPadrao) return `<li><strong>${e(resumo.nome)}</strong> · Para ${duracao(carga)} em cinco dias, a média passa de 8h líquidas. Confira nas pendências o limite aplicável antes de distribuir a carga.</li>`;
+    return `<li><strong>${e(resumo.nome)}</strong> · ${duracao(carga)} na semana → ${distribuicao}.</li>`;
   }).filter(Boolean);
   if (!dicas.length) return "";
   return `<details><summary>Dicas para planejar duas folgas</summary><p>Estimativa para cinco dias de trabalho, em horas líquidas. Confira as pendências da escala antes de publicar.</p><ul>${dicas.join("")}</ul></details>`;
@@ -619,10 +637,12 @@ function editarTurno(
       );
       if (
         destinoExistente &&
-        (destinoExistente.fixado || destinoExistente.tipo !== "folga")
+        (destinoExistente.fixado ||
+          (destinoExistente.tipo !== "folga" &&
+            !(novo.tipo === "folga" && destinoExistente.tipo === "trabalho")))
       )
         throw Error(
-          "Já existe um cartão de trabalho, evento ou folga fixada no destino. Edite esse cartão primeiro.",
+          "Já existe um registro no destino que precisa ser editado diretamente.",
         );
       const turnos = estado.atual.turnos.filter(
         (t) =>
@@ -631,6 +651,7 @@ function editarTurno(
       if (
         !copiar &&
         original.id &&
+        original.tipo !== "folga" &&
         (original.data !== novo.data || original.pessoaId !== novo.pessoaId)
       )
         turnos.push({
@@ -641,7 +662,12 @@ function editarTurno(
           fixado: false,
         });
       turnos.push(novo);
-      await previa(turnos, "Efeito da edição na jornada e cobertura");
+      await previa(
+        turnos,
+        novo.tipo === "folga" && destinoExistente?.tipo === "trabalho"
+          ? "Conferir troca do turno por folga"
+          : "Efeito da edição na jornada e cobertura",
+      );
     },
     historico ? "Salvar histórico" : "Conferir efeito",
   );
@@ -656,7 +682,11 @@ function editarTurno(
   document.getElementById("esNovaTroca").onclick = () => adicionarTroca();
   (t.trocas || []).forEach(adicionarTroca);
   const atualizar = () => {
-    document.getElementById("esCamposTrabalho").hidden = form.elements.tipo.value !== "trabalho";
+    const trabalhando = form.elements.tipo.value === "trabalho";
+    document.getElementById("esCamposTrabalho").hidden = !trabalhando;
+    form.querySelectorAll("[data-hora-troca], [data-funcao-troca]").forEach((campo) => {
+      campo.required = trabalhando;
+    });
     const f = new FormData(form),
       j = jornada(Object.fromEntries(f));
     document.getElementById("esHorasDia").textContent = j.valida

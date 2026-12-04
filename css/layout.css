@@ -234,6 +234,8 @@ main { max-width: none; padding: 0 var(--layout-gutter) 32px; }
   scroll-snap-align: start;
 }
 .es-dia > header { background: #edf3ff; border-bottom: 0; }
+.es-contagem-dia { margin: 8px 8px 0; font-size: 13px; color: var(--gray-700); }
+.es-dia > [data-es-acao="nova-folga"] { background: #effbf4; color: #15683b; }
 .es-dia-fechado > header { background: #f0f3f8; }
 .es-dia-feriado > header { background: #fff6e5; }
 .es-dia > .btn-ghost {
