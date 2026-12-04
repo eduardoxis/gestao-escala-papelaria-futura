@@ -9,7 +9,7 @@ const { decodificarValor, COLECOES_BACKUP, SUBCOLECOES_BACKUP } = await import('
 const arquivo = process.argv[2];
 if (!arquivo) throw new Error('Informe o arquivo .json. Adicione --apply somente depois de conferir a simulação.');
 const backup = JSON.parse(await fs.readFile(arquivo, 'utf8'));
-if (backup.formato !== 'papelaria-futura-backup' || backup.versao !== 1 || backup.projectId !== 'papelaria-futura' || !Array.isArray(backup.documentos) || backup.documentos.length !== backup.totalDocumentos) throw new Error('Backup inválido ou de outro projeto.');
+if (backup.formato !== 'papelaria-futura-backup' || backup.versao !== 1 || backup.projectId !== 'gestao-escala-papelaria-futura' || !Array.isArray(backup.documentos) || backup.documentos.length !== backup.totalDocumentos) throw new Error('Backup inválido ou de outro projeto.');
 initializeApp({ credential: applicationDefault(), projectId: backup.projectId });
 const db = getFirestore();
 const tipos = { timestamp: (s,n) => new Timestamp(s,n), bytes: b => Buffer.from(b,'base64'), geopoint:(a,b)=>new GeoPoint(a,b), reference:p=>db.doc(p) };

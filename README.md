@@ -16,7 +16,7 @@ Para gerar outro pacote pelo PowerShell, na pasta do projeto execute `./tools/em
 
 ## Contas e dados existentes
 
-O novo site utiliza inicialmente o Firebase **papelaria-futura** e as coleções de escalas já existentes. Assim, as contas, vínculos, publicações e decisões de feriados continuam disponíveis. A separação é de código, site e publicação: o banco e a cota do Firebase continuam compartilhados. Nenhuma coleção foi apagada ou migrada.
+Este site usa o projeto Firebase **gestao-escala-papelaria-futura**. Contas, perfis e escalas do Firebase anterior precisam ser cadastrados ou migrados separadamente.
 
 Administradores (`admin`) e gestores (`gestor_escalas`) gerenciam a equipe e as publicações. Os demais usuários veem apenas a própria escala publicada, conforme o UID vinculado no cadastro da equipe. O servidor verifica a permissão a cada operação. O perfil deve existir em `usuarios/{uid}` e estar ativo. Não há cadastro público nem elevação de permissões pelo navegador.
 
@@ -33,10 +33,10 @@ O cron de feriados é executado pela Vercel após publicação. Localmente, o ge
 ## Publicar separadamente
 
 1. Crie um repositório próprio para esta pasta e importe-o como **outro projeto da Vercel**. Não substitua o repositório ou projeto de vendas. Use a raiz desta pasta como diretório do novo site, preset Other, sem comando de build. A instalação das dependências usa `package-lock.json`.
-2. Configure `FIREBASE_SERVICE_ACCOUNT_JSON`, conta de serviço do Firebase papelaria-futura, somente no ambiente de servidor da Vercel. Configure `CRON_SECRET` aleatório para o agendamento diário de feriados. Nenhum segredo acompanha este projeto.
+2. Configure `FIREBASE_SERVICE_ACCOUNT_JSON`, conta de serviço do Firebase gestao-escala-papelaria-futura, somente no ambiente de servidor da Vercel. Configure `CRON_SECRET` aleatório para o agendamento diário de feriados. Nenhum segredo acompanha este projeto.
 3. Cadastre o novo domínio em Firebase Authentication → Configurações → Domínios autorizados. O login é por e-mail e senha já cadastrados.
-4. Preserve as regras atuais do Firebase compartilhado. As APIs usam Firebase Admin após verificar o token e a permissão; o navegador não escreve diretamente nas coleções de escalas. **Não publique regras que substituam as permissões do sistema de vendas.**
-5. O índice de versões necessário está em `firebase/firestore.indexes.json`. Se já foi criado, mantenha-o. Se faltar, crie somente esse índice no console, preservando os demais índices do projeto compartilhado.
+4. As APIs usam Firebase Admin após verificar o token e a permissão. Para o banco exclusivo de escalas, bloqueie leituras e escritas diretas do navegador nas regras do Firestore.
+5. Crie o índice de versões definido em `firebase/firestore.indexes.json` caso ainda não exista no projeto de escalas.
 6. Faça o deploy do novo site e entre. O botão Baixar backup fica disponível ao gestor; exporta apenas as 13 coleções de escalas e calendário, com paginação e preservação dos tipos. Não inclui outras áreas nem contas/senhas do Authentication.
 
 O site principal perdeu o menu, a página, as APIs, o cron, os estilos e o código de escalas. Seu backup completo ainda pode incluir os registros históricos no banco compartilhado; isso só ocorre quando um administrador solicita uma exportação completa.

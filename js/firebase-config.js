@@ -3,12 +3,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA5j_7Ef90CUjkk5FurjwG1amlMzG98PoU",
-  authDomain: "papelaria-futura.firebaseapp.com",
-  projectId: "papelaria-futura",
-  storageBucket: "papelaria-futura.firebasestorage.app",
-  messagingSenderId: "643112282801",
-  appId: "1:643112282801:web:9e076c751282fa1988d090",
+  apiKey: "AIzaSyB7r0JOuo3igSpuVMzlzo7tKapVvg0bRKU",
+  authDomain: "gestao-escala-papelaria-futura.firebaseapp.com",
+  projectId: "gestao-escala-papelaria-futura",
+  storageBucket: "gestao-escala-papelaria-futura.firebasestorage.app",
+  messagingSenderId: "41852638013",
+  appId: "1:41852638013:web:b43cc8f829e650b99fab54",
 };
 
 const app = initializeApp(firebaseConfig);

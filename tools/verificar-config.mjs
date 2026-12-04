@@ -25,9 +25,9 @@ export function conferirConfiguracao(ambiente, versao = process.versions.node) {
       erros.push("FIREBASE_SERVICE_ACCOUNT_JSON não contém um JSON válido.");
     }
     if (conta) {
-      if (conta.project_id !== "papelaria-futura")
+      if (conta.project_id !== "gestao-escala-papelaria-futura")
         erros.push(
-          "A conta de serviço deve pertencer ao Firebase papelaria-futura, usado pelo aplicativo.",
+          "A conta de serviço deve pertencer ao Firebase gestao-escala-papelaria-futura, usado pelo aplicativo.",
         );
       if (
         conta.type !== "service_account" ||

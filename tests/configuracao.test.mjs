@@ -23,8 +23,8 @@ test("diagnóstico confere projeto, conta e chave sem consultar ou alterar o Fir
   });
   const conta = {
     type: "service_account",
-    project_id: "papelaria-futura",
-    client_email: "teste@papelaria-futura.iam.gserviceaccount.com",
+    project_id: "gestao-escala-papelaria-futura",
+    client_email: "teste@gestao-escala-papelaria-futura.iam.gserviceaccount.com",
     private_key: privateKey,
   };
   const ambiente = {
@@ -39,7 +39,7 @@ test("diagnóstico confere projeto, conta e chave sem consultar ou alterar o Fir
   ambiente.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify(conta);
   assert.ok(
     conferirConfiguracao(ambiente, "24.0.0").erros.some((e) =>
-      e.includes("papelaria-futura"),
+      e.includes("gestao-escala-papelaria-futura"),
     ),
   );
 });

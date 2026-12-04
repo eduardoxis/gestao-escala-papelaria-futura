@@ -22,9 +22,9 @@ export async function firebaseServidor() {
           503,
         );
       }
-      if (conta.project_id !== "papelaria-futura")
+      if (conta.project_id !== "gestao-escala-papelaria-futura")
         throw new ErroEscala(
-          "A conta do servidor deve pertencer ao projeto papelaria-futura.",
+          "A conta do servidor deve pertencer ao projeto gestao-escala-papelaria-futura.",
           503,
         );
       const app =
